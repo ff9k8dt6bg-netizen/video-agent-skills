@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "whatif-sim",
+  "colors": { "paper": "#0e1235", "ink": "#ffffff", "accent": "#EDC034" },
+  "font": { "family": "Inter" },
+  "paper": { "bg": "flat", "grain": 0 },
+  "captions": { "style": "rise", "size": 84, "weight": 800, "maxWords": 3, "case": "sentence", "stroke": 0, "shadow": true, "y": 0.68 },
+  "cuts": "hard",
+  "zoom": { "drift": 0.006 },
+  "music": { "bpm": 111, "drive": false },
+  "mix": { "music": -36, "duck": 0.5 },
+  "sfx": { "kit": { "cut": "assets/sfx/zhhh.mp3", "impact": "assets/sfx/impact-boom.mp3", "pop": "assets/sfx/pop-back.mp3" } },
+  "notes": [
+    "Un plan toutes les 3,8 s en moyenne, mais toujours du mouvement dans le plan (carte, compteur, caméra)",
+    "Pastille de chapitre en haut + tirets de progression ; carte en verre avec gros compteur jaune",
+    "Alterner gros plan visage (40-60 % de la hauteur) et plan large",
+    "Fond bleu nuit avec bulles de lumière floues et grille en perspective",
+    "Ne jamais copier les personnages 3D du créateur"
+  ]
+}
