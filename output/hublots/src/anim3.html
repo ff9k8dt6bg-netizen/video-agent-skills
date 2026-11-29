@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IN;src:url(file:///home/user/video-agent-skills/skills/short-editing/engine/fonts/Inter.ttf)}
+html,body{margin:0;background:#050505;width:1080px;height:1920px;overflow:hidden}
+#st{position:absolute;left:0;top:0}
+#cap{position:absolute;left:80px;width:920px;top:1690px;text-align:center;font-family:IN;font-weight:600;font-size:40px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+#cap b{color:#fff;font-weight:800}
+#cap b.r{color:#ff4d4d}
+</style></head><body>
+<svg id="st" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="cap"></div>
+<script>
+const W=1080,H=1920,WH='#f4f4f4',RED='#ff4d4d',GY=1500;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,p)=>a+(b-a)*p,seg=(t,a,b)=>clamp((t-a)/(b-a));
+const io=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,out=p=>1-Math.pow(1-p,3),back=p=>{const c=1.70158;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const f=n=>+(+n).toFixed(2);
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000}}
+const ln=(d,c=WH,w=6,ex='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const G=(c,tr='',ex='')=>`<g transform="${tr}" ${ex}>${c}</g>`;
+const glow=c=>`<g filter="url(#gl)">${c}</g>`;
+const txt=(x,y,s,size,o={})=>`<text x="${f(x)}" y="${f(y)}" font-family="IN" font-size="${size}" font-weight="${o.w||800}" fill="${o.c||WH}" text-anchor="middle" letter-spacing="${o.ls||0}" opacity="${o.op==null?1:o.op}">${s}</text>`;
+const nf=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const DEFS=`<defs>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="gl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+<pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.6" fill="#fff" opacity=".09"/></pattern>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".6" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity=".20"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+<radialGradient id="pool"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="redg"><stop offset="0" stop-color="${RED}" stop-opacity=".9"/><stop offset="1" stop-color="${RED}" stop-opacity="0"/></radialGradient>
+</defs>`;
+// ---------- vocabulary ----------
+function spot(x,op=1){return `<g opacity="${op}"><path d="M${x-70},-60 L${x+70},-60 L${x+230},${GY} L${x-230},${GY}Z" fill="url(#cone)"/><ellipse cx="${x}" cy="${GY}" rx="240" ry="34" fill="url(#pool)"/></g>`}
+function ground(op=1){return `<line x1="-200" y1="${GY}" x2="1280" y2="${GY}" stroke="#fff" stroke-opacity="${.35*op}" stroke-width="3" stroke-dasharray="14 12"/>`}
+function pawn(x,s=1,o={}){const c=o.c||WH,y=GY;
+  let g=`<g ${o.glow===false?'':'filter="url(#gl)"'} opacity="${o.op==null?1:o.op}">`;
+  g+=`<path d="M${f(x-58*s)},${y} L${f(x-58*s)},${f(y-95*s)} Q${f(x-58*s)},${f(y-150*s)} ${f(x-30*s)},${f(y-150*s)} L${f(x+30*s)},${f(y-150*s)} Q${f(x+58*s)},${f(y-150*s)} ${f(x+58*s)},${f(y-95*s)} L${f(x+58*s)},${y}Z" fill="${c}"/>`;
+  g+=`<circle cx="${x}" cy="${f(y-200*s)}" r="${f(44*s)}" fill="${c}"/>`;
+  if(o.arm){const a=o.arm;g+=ln(`M${f(x+40*s)},${f(y-125*s)} L${f(x+40*s+Math.cos(a)*90*s)},${f(y-125*s+Math.sin(a)*90*s)}`,c,22*s)}
+  return g+'</g>'}
+function label(y,small,big,op=1){return `<g opacity="${op}">${txt(540,y,small,30,{w:600,ls:7,c:'#bdbdbd'})}${big?txt(540,y+120,big,124,{ls:1}):''}</g>`}
+function pill(x,y,s,op=1,col=WH){const w=s.length*21+70;return `<g opacity="${op}"><rect x="${f(x-w/2)}" y="${y-30}" width="${w}" height="60" rx="30" fill="${col}"/>${txt(x,y+11,s,28,{w:800,ls:4,c:'#050505'})}</g>`}
+function planeL(x,y,s,op=1,win='sq',c=WH){ // line-art side view jet
+  let g=ln('M-260,-10 Q-250,-34 -210,-36 L200,-36 Q262,-32 280,0 Q262,30 200,32 L-220,32 Q-252,24 -260,-10Z',c,6/s);
+  g+=ln('M-200,-36 L-262,-120 L-226,-120 L-150,-36',c,6/s)+ln('M-30,18 L-170,100 L-128,104 L70,24',c,6/s)+ln('M-220,12 L-300,40 L-270,44 L-190,22',c,6/s);
+  for(let i=0;i<10;i++){const xx=-150+i*32;g+= win==='sq'?`<rect x="${xx-8}" y="-18" width="16" height="16" rx="1" fill="${c}"/>`:`<ellipse cx="${xx}" cy="-10" rx="6.5" ry="9" fill="${c}"/>`}
+  return `<g opacity="${op}" filter="url(#gl)" transform="translate(${f(x)},${f(y)}) scale(${f(s)})">${g}</g>`}
+function check(x,y,on,op=1){return `<g opacity="${op}" filter="url(#gl)"><rect x="${x-34}" y="${y-34}" width="68" height="68" rx="10" fill="none" stroke="${WH}" stroke-width="5"/>${on>0?ln(`M${x-16},${y} L${x-4},${y+14} L${x+18},${y-14}`,WH,7,`stroke-dasharray="60" stroke-dashoffset="${f(60*(1-on))}"`):''}</g>`}
+function crackP(x,y,dir,len,steps,seed,p){const r=rng(seed);let pts=[[x,y]],cx=x,cy=y;const n=Math.floor(steps*p);for(let i=0;i<n;i++){const a=dir+(r()-.5)*1.2,l=len/steps*(0.6+r()*.8);cx+=Math.cos(a)*l;cy+=Math.sin(a)*l;pts.push([cx,cy])}return pts.length<2?'':'M'+pts.map(q=>f(q[0])+','+f(q[1])).join(' L')}
+function crack(x,y,dir,len,p,seed=11,w=6){if(p<=0)return'';return glow(ln(crackP(x,y,dir,len,9,seed,p),RED,w)+ln(crackP(x,y,dir+1,len*.4,5,seed+5,clamp(p*1.5-.4)),RED,w*.7))}
+// rounded square window (r: corner radius)
+function win(cx,cy,s,r,o={}){const c=o.c||WH;return glow(`<rect x="${f(cx-s/2)}" y="${f(cy-s/2)}" width="${s}" height="${s*(o.h||1)}" rx="${f(r)}" fill="none" stroke="${c}" stroke-width="${o.w||7}"/>`)}
+// flow lines around a hole of half-size h, roundness rr
+function flow(t,cx,cy,h,rr,hot,op=1){let g='';const lines=13;
+  for(let i=0;i<lines;i++){const y0=(i-(lines-1)/2)*48;if(Math.abs(y0)<10)continue;let d='';
+    for(let x=-440;x<=440;x+=10){const X=x/h,Y=y0/h,ay=Math.abs(Y),sg=Math.sign(Y);
+      const inside=Math.exp(-Math.pow(Math.abs(X)/(1.08+rr*.25),rr>0.5?2.2:8));const edge=1.08;
+      const sq=ay<edge?edge+ay*0.22:edge+0.22*edge+(ay-edge)*0.85;const ci=Math.max(ay,Math.sqrt(Math.max(0,1.12*1.12-X*X))+ay*0.25);
+      d+=(x==-440?'M':'L')+f(cx+x)+','+f(cy+sg*lerp(ay,rr>0.5?ci:sq,inside)*h)}
+    const near=Math.abs(y0)<h*1.25;g+=`<path d="${d}" fill="none" stroke="${near&&hot>0&&rr<0.5?RED:WH}" stroke-opacity="${near?.9:.35}" stroke-width="${near?4:3}" stroke-dasharray="3 14" stroke-linecap="round" stroke-dashoffset="${f(-t*120)}"/>`}
+  return `<g opacity="${op}">${g}</g>`}
+// ---------- beats ----------
+const B=[];function beat(s,e,draw){B.push({s,e,draw})}
+// 1 hook
+beat(0,2.3,(t,u)=>{let g=spot(540)+ground()+pawn(540,1.1,{arm:-1.9});
+  g+=win(540,800,440,30)+`<circle cx="760" cy="580" r="${f(90+10*Math.sin(t*14))}" fill="url(#redg)" opacity=".7"/>`+crack(758,582,-0.75,330,0.25+clamp(u/0.5)*0.4+clamp((u-.4)/1.6)*.35)+crack(758,582,-2.0,180,clamp((u-.2)/.7),4,5);
+  g+=label(300,'AVIONS DE LIGNE PERDUS · 1954',t<2.38?'0':'2');return g});
+// 2 two jets, one breaks
+beat(2.3,6.4,(t,u)=>{let g=spot(540,.7)+ground()+pawn(540,1.1,{arm:-1.9});
+  g+=planeL(lerp(380,520,u/4.1),1100,.8,1);
+  if(t<4.3) g+=planeL(lerp(480,640,u/4.1),820,1.1,1);
+  else{const b=out(seg(t,4.3,5.6));const X=lerp(480,640,(4.3-2.3)/4.1);
+    g+=`<clipPath id="cf"><rect x="${X}" y="0" width="900" height="1920"/></clipPath><clipPath id="cb"><rect x="${X-900}" y="0" width="900" height="1920"/></clipPath>`;
+    g+=`<g clip-path="url(#cf)">${G(planeL(X,820,1.1,1-b*.6),`translate(${f(b*120)},${f(b*260)}) rotate(${f(b*24)},${X},820)`)}</g><g clip-path="url(#cb)">${G(planeL(X,820,1.1,1-b*.6),`translate(${f(-b*120)},${f(b*300)}) rotate(${f(-b*20)},${X},820)`)}</g>`;
+    const r=rng(3);for(let i=0;i<26;i++){const a=r()*6.28,d=b*(120+r()*260);g+=`<circle cx="${f(X+Math.cos(a)*d)}" cy="${f(820+Math.sin(a)*d+b*b*200)}" r="${f(3+r()*5)}" fill="${WH}" opacity="${f(1-b)}"/>`}
+    if(t<4.5)g+=`<circle cx="${X}" cy="820" r="${f(360*seg(t,4.3,4.5))}" fill="#fff" opacity="${f(.6*(1-seg(t,4.3,4.5)))}"/>`}
+  g+=label(300,'AVIONS DE LIGNE PERDUS · 1954','2');return g});
+// 3 the Comet
+beat(6.4,9.92,(t,u)=>{let g=spot(260)+ground()+pawn(260,1.0,{arm:-0.6});
+  g+=planeL(600,1000,1.35);
+  if(t>7.9){const pw=seg(t,7.9,8.6);for(let i=0;i<4;i++)g+=`<line x1="${f(560-pw*40)}" y1="${1030+i*14}" x2="${f(560-pw*380)}" y2="${1030+i*14}" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 12" stroke-dashoffset="${f(t*90)}"/>`}
+  g+=label(300,'LE COMET',null)+pill(540,420,t>7.9?'1ER AVION DE LIGNE À RÉACTION':'1952',seg(t,6.6,6.9));return g});
+// 4 square windows
+beat(9.92,12.0,(t,u)=>{let g=ground(.5);const hs=[10.48,10.62,10.76,10.9];
+  g+=glow(`<rect x="-100" y="760" width="1280" height="420" rx="40" fill="none" stroke="${WH}" stroke-width="6"/>`);
+  for(let i=0;i<4;i++){const x=180+i*240,k=back(clamp((t-hs[i])/0.25));g+=win(x,970,170,10,{w:6})+(k>0?`<rect x="${x-85}" y="885" width="170" height="170" rx="10" fill="#fff" opacity="${f(.25*clamp(k))}"/>`:'')+pawn(x,0.42,{op:.9}).replace(/y="?1500/,'')}
+  g+=label(300,'FORME DES HUBLOTS',null)+pill(540,420,'CARRÉS',seg(t,10.85,11.0));return g});
+// 5 inflate / deflate
+function breath(t){if(t<15.0)return 1+0.13*io(seg(t,13.9,14.8));if(t<16.1)return 1+0.13*(1-io(seg(t,15.05,15.9)));if(t<16.95)return 1+0.13*io(seg(t,16.2,16.85));return 1+0.13*(1-io(seg(t,16.95,17.6)))}
+beat(12.0,17.65,(t,u)=>{const k=breath(t),a=(k-1)/0.13;let g=ground(.5);
+  g+=glow(`<circle cx="540" cy="960" r="${f(300*k)}" fill="none" stroke="${WH}" stroke-width="7"/>`)+`<line x1="${f(540-260*k)}" y1="1060" x2="${f(540+260*k)}" y2="1060" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>`;
+  for(let i=0;i<3;i++){const x=540+(i-1)*140*k;g+=`<circle cx="${f(x)}" cy="${f(990-0)}" r="${f(26*k)}" fill="${WH}" opacity=".85"/><rect x="${f(x-30*k)}" y="${f(1018)}" width="${f(60*k)}" height="${f(42)}" rx="12" fill="${WH}" opacity=".85"/>`}
+  for(let i=0;i<12;i++){const an=i/12*6.283+.26,r1=300*k+22,l=a*80;if(l>2)g+=glow(ln(`M${f(540+Math.cos(an)*r1)},${f(960+Math.sin(an)*r1)} L${f(540+Math.cos(an)*(r1+l))},${f(960+Math.sin(an)*(r1+l))}`,WH,5))}
+  // balloon
+  const br=40+40*a;g+=glow(`<ellipse cx="900" cy="${f(1320-br)}" rx="${f(br*.85)}" ry="${f(br)}" fill="none" stroke="${WH}" stroke-width="5"/>`)+ln(`M900,1320 Q880,1400 900,1490`,WH,3,'opacity=".6"');
+  const lab=t<13.6?['ALTITUDE',nf(lerp(0,10000,out(seg(t,12.1,13.5))))+' m']:['CABINE',null];
+  g+=label(300,lab[0],lab[1]);if(t>=13.6)g+=pill(540,420,(t<15.0?(t>13.9?'SE GONFLE':'…'):(t<16.1?'SE DÉGONFLE':(t<16.95?'SE GONFLE':'SE DÉGONFLE'))),1);
+  return g});
+// 6 pressure to the corners
+beat(17.65,20.95,(t,u)=>{const hot=io(seg(t,19.3,19.8));let g=flow(t,540,960,190,0,hot)+win(540,960,380,14);
+  if(hot>0)for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]])g+=`<circle cx="${540+sx*190}" cy="${960+sy*190}" r="${f(110*hot*(1+.15*Math.sin(t*12)))}" fill="url(#redg)"/>`;
+  g+=label(300,'OÙ VA LA PRESSION ?',null)+pill(540,420,'LES COINS',seg(t,19.45,19.6),hot>0?RED:WH);return g});
+// 7 vol après vol, fatigue (battery from the original vocabulary)
+beat(20.95,23.9,(t,u)=>{let g=spot(lerp(200,860,u/2.95),.8)+ground();
+  for(let i=0;i<9;i++){const x=140+i*100;g+=`<line x1="${x}" y1="${GY-8}" x2="${x}" y2="${GY+8}" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>`;if(x<lerp(200,860,u/2.95))g+=planeL(x,GY-90,.16,.8)}
+  g+=pawn(lerp(200,860,u/2.95),.9);
+  const e=lerp(1,.12,io(seg(t,22.1,23.6)));
+  g+=glow(`<rect x="390" y="820" width="300" height="140" rx="22" fill="none" stroke="${WH}" stroke-width="7"/><rect x="694" y="862" width="18" height="56" rx="5" fill="${WH}"/><rect x="408" y="838" width="${f(264*e)}" height="104" rx="12" fill="${e<.3?RED:WH}"/>`);
+  g+=txt(540,1010,'ÉNERGIE DU MÉTAL · '+Math.round(e*100)+' %',26,{w:600,ls:5,c:'#bdbdbd'});
+  g+=label(300,'VOLS',nf(lerp(1,1000,Math.pow(seg(t,21.0,22.9),1.8))));return g});
+// 8 the crack (zoom on a corner)
+beat(23.9,26.0,(t,u)=>{const z=lerp(1,1.6,io(u/2.1));let g=G(win(540,960,380,14)+`<circle cx="730" cy="770" r="${f(90*seg(t,24.3,25.9))}" fill="url(#redg)"/>`+crack(731,769,-0.8,330,0.05+0.95*seg(t,24.25,25.95),13,6/z),`translate(540,960) scale(${f(z)}) translate(${f(-lerp(540,700,io(u/2.1)))},${f(-lerp(960,800,io(u/2.1)))})`);
+  return g});
+// 9 it gives way
+beat(26.0,28.1,(t,u)=>{const b=out(seg(t,26.85,27.6));let g='';
+  if(b<=0) g+=win(540,960,380,14)+crack(731,769,-0.8,330,1,13)+crack(349,769,-2.3,280,seg(t,26.0,26.85),7);
+  else{const r=rng(9);for(let i=0;i<4;i++){const sx=i%2?1:-1,sy=i<2?-1:1;g+=G(glow(ln(`M${540+sx*190},${960+sy*30} L${540+sx*190},${960+sy*190} L${540+sx*30},${960+sy*190}`,WH,7)),`translate(${f(sx*b*260)},${f(sy*b*200+b*b*300)}) rotate(${f(sx*b*40)},540,960)`,`opacity="${f(1-b*.5)}"`)}
+    for(let i=0;i<40;i++){const a=r()*6.28,d=b*(100+r()*480);g+=`<circle cx="${f(540+Math.cos(a)*d)}" cy="${f(960+Math.sin(a)*d+b*b*250)}" r="${f(2+r()*5)}" fill="${i%3?WH:RED}" opacity="${f(1-b)}"/>`}
+    if(t<27.1)g+=`<rect x="0" y="0" width="1080" height="1920" fill="#fff" opacity="${f(.7*(1-seg(t,26.85,27.1)))}"/>`}
+  g+=pill(540,420,'LE FUSELAGE CÈDE',seg(t,26.89,27.0),RED);return g});
+// 10 water tank
+beat(28.1,30.9,(t,u)=>{let g=ground();const low=io(seg(t,28.2,30.35)),py=lerp(500,1120,low);
+  g+=`<line x1="540" y1="-50" x2="540" y2="${f(py-60)}" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="6 10"/>`;
+  g+=`<clipPath id="ab"><rect x="0" y="0" width="1080" height="${f(1040+Math.sin(t*4)*4)}"/></clipPath>`+`<g clip-path="url(#ab)">${planeL(540,py,.9)}</g>`+`<g opacity=".35">${planeL(540,py,.9)}</g>`;
+  let d='M190,1040';for(let x=190;x<=890;x+=20)d+=` L${x},${f(1040+Math.sin(x/40+t*4)*6+(t>30.3?Math.sin(x/20)*30*Math.exp(-(t-30.3)*3):0))}`;
+  g+=glow(ln('M170,900 L170,1490 L910,1490 L910,900',WH,7)+ln(d,WH,4));
+  for(let i=0;i<3;i++)g+=pawn(110+i*0+ (i==0?0:i==1?860:970) - (i==0?0:0),.62,{op:.9});
+  g+=label(300,'LE TEST',null)+pill(540,420,t<30.25?'UN COMET ENTIER':'DANS UNE CUVE D\'EAU',seg(t,29.4,29.6));return g});
+// 11 thousands of flights (cycle arc, from the original's ×2 ×3 counter)
+beat(30.9,33.35,(t,u)=>{let g=ground()+spot(540,.6)+pawn(540,.9);
+  g+=`<path d="M190,${GY} A350,350 0 0 1 890,${GY}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-dasharray="4 12"/>`;
+  const ph=(u*2.2)%1,an=Math.PI*(1-ph);g+=glow(`<circle cx="${f(540+Math.cos(an)*350)}" cy="${f(GY-Math.sin(an)*350)}" r="14" fill="${WH}"/>`);
+  g+=planeL(540,980,.8,.9);
+  g+=label(300,'VOLS SIMULÉS',nf(Math.round(lerp(0,3000,out(seg(t,31.0,33.2)))/10)*10));return g});
+// 12 verdict
+beat(33.35,34.78,(t,u)=>{const k=back(clamp((t-33.4)/0.35));let g=spot(540)+ground()+pawn(540,1.3,{arm:-1.2});
+  const hx=540+52+Math.cos(-1.2)*117,hy=1500-162+Math.sin(-1.2)*117,mx=hx+70+40*k,my=hy-90-90*k;g+=glow(ln(`M${f(hx)},${f(hy)} L${f(mx-50)},${f(my+50)}`,WH,14)+`<circle cx="${f(mx)}" cy="${f(my)}" r="72" fill="none" stroke="${WH}" stroke-width="9"/>`);
+  g+=pill(540,420,'VERDICT',seg(t,33.4,33.5));return g});
+// 13 magnifier on the corner
+beat(34.78,37.4,(t,u)=>{let g='';const cx=540,cy=980,LR=330,qx=cx-100,qy=cy+100;
+  g+=`<clipPath id="lens"><circle cx="${cx}" cy="${cy}" r="${LR}"/></clipPath><g clip-path="url(#lens)">${glow(ln(`M${qx-500},${qy} L${qx},${qy} L${qx},${qy+500}`,WH,10))}<circle cx="${qx}" cy="${qy}" r="120" fill="url(#redg)" opacity="${f(seg(t,35.6,36.2))}"/>${crack(qx+8,qy-8,-0.8,380,out(seg(t,35.0,36.0)),23,9)}</g>`;
+  g+=glow(`<circle cx="${cx}" cy="${cy}" r="${LR}" fill="none" stroke="${WH}" stroke-width="9"/>`+ln(`M${cx+235},${cy+235} L${cx+420},${cy+430}`,WH,22));
+  const ring=back(clamp((t-36.0)/0.35));if(ring>0)g+=glow(`<circle cx="${qx}" cy="${qy}" r="${f(lerp(220,90,clamp(ring)))}" fill="none" stroke="${RED}" stroke-width="7"/>`);
+  g+=label(300,'DÉPART DES FISSURES',null)+pill(540,420,'LES ANGLES',seg(t,36.0,36.1),RED);return g});
+// 14 square becomes round
+beat(37.4,40.42,(t,u)=>{const m=io(seg(t,38.6,39.7));let g=spot(540,.9)+ground()+pawn(540,.8,{op:.9});
+  g+=win(540,880,420,lerp(14,210,m));if(m>0.95){const r=rng(5);for(let i=0;i<6;i++){const k=((t-39.7)*1.5+i*.17)%1;g+=`<circle cx="${f(300+r()*480)}" cy="${f(620+r()*520)}" r="${f(8*Math.sin(k*Math.PI))}" fill="${WH}" filter="url(#gl)"/>`}}
+  g+=label(300,'HUBLOT',null)+pill(540,420,t<39.43?'CARRÉ':'ROND',1);return g});
+// 15 no corner, no weak point (checkboxes from the original)
+beat(40.42,43.2,(t,u)=>{let g=flow(t,540,900,190,1,0)+win(540,900,380,190);
+  g+=check(330,1330,seg(t,40.76,41.0))+txt(330,1420,'PAS DE COIN',26,{w:700,ls:4,c:'#d0d0d0'});
+  g+=check(750,1330,seg(t,41.85,42.1))+txt(750,1420,'PAS DE POINT FAIBLE',26,{w:700,ls:4,c:'#d0d0d0'});
+  g+=label(300,'PRESSION',null)+pill(540,420,'RÉPARTIE',1);return g});
+// 16 end
+beat(43.2,46.5,(t,u)=>{let g=spot(540)+ground()+pawn(540,1.0,{arm:-1.7});
+  g+=win(540,930,300,150);
+  const k=out(seg(t,43.35,43.8));g+=`<g opacity="${f(k)}">${txt(540,560,'ROND = SOLIDE.',104,{ls:2})}</g>`;
+  return g});
+// ---------- frame: one continuous world, no hard cut ----------
+const st=document.getElementById('st'),cap=document.getElementById('cap');let CHUNKS=[];
+window.setWords=function(ws){let cur=[];for(const w of ws){if(cur.length&&(cur.length>=3||/[,.:…]$/.test(cur[cur.length-1].w)))
+  {CHUNKS.push(cur);cur=[]}cur.push(w)}if(cur.length)CHUNKS.push(cur);
+  for(let i=0;i<CHUNKS.length;i++){const c=CHUNKS[i],n=CHUNKS[i+1];c.s=c[0].s-0.05;c.hold=n?Math.min(n[0].s-0.05,c[c.length-1].e+0.5):c[c.length-1].e+0.6}};
+window.setEnv=function(){};
+const XF=0.35;
+window.renderAt=function(t){
+  let g=`<rect width="1080" height="1920" fill="#050505"/><rect width="1080" height="1920" fill="url(#dots)"/>`;
+  const drift=`translate(540,960) scale(${f(1+0.02*Math.sin(t*0.4))}) translate(-540,-960)`;
+  let body='';
+  for(const b of B){if(t<b.s-0.0001||t>=b.e+0.0001&&b!==B[B.length-1])continue;const a=b.s===0?1-seg(t,b.e-0.16,b.e):Math.min(seg(t,b.s,b.s+0.2),1-seg(t,b.e-0.16,b.e));if(b===B[B.length-1]&&t>=b.s)body+=`<g opacity="${f(seg(t,b.s,b.s+0.2))}">${b.draw(t,t-b.s)}</g>`;else if(t<b.e)body+=`<g opacity="${f(a)}">${b.draw(t,t-b.s)}</g>`}
+  st.innerHTML=DEFS+g+`<g transform="${drift}">${body}</g><rect width="1080" height="1920" fill="url(#vig)"/>`;
+  const ch=CHUNKS.find(q=>t>=q.s&&t<q.hold);
+  cap.innerHTML=ch?ch.map(w=>w.k?`<b class="${/coins?|angles|fissure|cède|carrés|désintègrent/i.test(w.w)?'r':''}">${w.w}</b>`:w.w).join(' '):'';
+  return true};
+</script></body></html>
