@@ -107,39 +107,56 @@ SIGN.rotation.y=-.25;
 
 // ================= VOITURES =================
 function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,{roughness:.35,metalness:.1});
+ // caisse
  const s=new THREE.Shape();s.moveTo(-2.05,.32);s.lineTo(2.05,.32);s.lineTo(2.1,.78);s.lineTo(1.95,.9);s.lineTo(-1.95,.92);s.lineTo(-2.1,.8);s.closePath();
  const bg=new THREE.ExtrudeGeometry(s,{depth:1.6,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:3});bg.translate(0,0,-.8);add(bg,body,0,0,0,g);
- const c=new THREE.Shape();c.moveTo(.85,.9);c.lineTo(.2,1.5);c.lineTo(-1.3,1.5);c.lineTo(-1.8,.9);c.closePath();
+ // habitacle de citadine à hayon (d'après l'image de référence)
+ const c=new THREE.Shape();c.moveTo(.85,.9);c.lineTo(.15,1.5);c.lineTo(-1.55,1.5);c.lineTo(-2.0,.92);c.closePath();
  const cg=new THREE.ExtrudeGeometry(c,{depth:1.5,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});cg.translate(0,0,-.75);add(cg,body,0,0,0,g);
- // vitres : pare-brise, lunette arrière, vitres de portières avant et arrière (séparées par le montant central)
+ add(new THREE.BoxGeometry(1.66,.09,1.62),body,-.7,1.56,0,g);
+ // vitres : pare-brise, lunette du hayon, grandes vitres latérales séparées par le montant central, montant arrière épais
  const glass=std(0x1f3247,{roughness:.08,metalness:.45,side:THREE.DoubleSide});
- const pane=(x0,y0,x1,y1,w)=>{const L=Math.hypot(x1-x0,y1-y0),gl=add(new THREE.BoxGeometry(.03,L*.86,w),glass,(x0+x1)/2,(y0+y1)/2,0,g,false);gl.rotation.z=Math.atan2(-(x1-x0),y1-y0);const nx=(y1-y0)/L,ny=-(x1-x0)/L;const sg=Math.sign(nx*((x0+x1)/2+.55)+ny*0)||1;gl.position.x+=.045*nx*sg;gl.position.y+=.045*ny*sg;return gl};
- pane(.85,.9,.2,1.5,1.36);pane(-1.8,.9,-1.3,1.5,1.36);
+ const pane=(x0,y0,x1,y1,w)=>{const L=Math.hypot(x1-x0,y1-y0),gl=add(new THREE.BoxGeometry(.03,L*.86,w),glass,(x0+x1)/2,(y0+y1)/2,0,g,false);gl.rotation.z=Math.atan2(-(x1-x0),y1-y0);const nx=(y1-y0)/L,ny=-(x1-x0)/L;const sg=Math.sign(nx*((x0+x1)/2+.55))||1;gl.position.x+=.045*nx*sg;gl.position.y+=.045*ny*sg;return gl};
+ pane(.85,.9,.15,1.5,1.36);pane(-2.0,.92,-1.55,1.5,1.36);
  const sideWin=pts=>{const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();const geo=new THREE.ShapeGeometry(sh);for(const z of[-.8,.8])add(geo,glass,0,0,z,g,false)};
- sideWin([[.68,.99],[.16,1.43],[-.38,1.43],[-.38,.99]]);sideWin([[-.52,.99],[-.52,1.43],[-1.24,1.43],[-1.6,.99]]);
- add(new THREE.BoxGeometry(1.55,.09,1.62),body,-.55,1.56,0,g);
+ sideWin([[.72,.97],[.17,1.44],[-.42,1.44],[-.42,.97]]);sideWin([[-.53,.97],[-.53,1.44],[-1.33,1.44],[-1.6,.97]]);
+ // roues
  const wg=new THREE.CylinderGeometry(.38,.38,.3,20);wg.rotateX(Math.PI/2);const wm=std(0x22262b,{roughness:.9}),hub=std(0xcfd5dc,{roughness:.3,metalness:.5});const W=[];
  for(const[x,z]of[[1.3,-.85],[1.3,.85],[-1.3,-.85],[-1.3,.85]]){const w=new THREE.Group();w.position.set(x,.38,z);g.add(w);add(wg,wm,0,0,0,w);add(new THREE.BoxGeometry(.4,.08,.32),hub,0,0,0,w,false);W.push(w)}
- const hl=new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xfff0b0,emissiveIntensity:.6});for(const z of[-.6,.6])add(new THREE.BoxGeometry(.06,.16,.36),hl,2.14,.68,z,g,false);
- const tl=new THREE.MeshStandardMaterial({color:0x8a1010,emissive:0xff2020,emissiveIntensity:.2});for(const z of[-.6,.6])add(new THREE.BoxGeometry(.06,.16,.36),tl,-2.14,.7,z,g,false);
+ // phares avant et feux arrière : face + retour sur le côté (le feu arrière s'allume au freinage)
+ const hl=new THREE.MeshStandardMaterial({color:0xfffaea,emissive:0xfff0b0,emissiveIntensity:.55,roughness:.2});
+ const tl=new THREE.MeshStandardMaterial({color:0xd8343a,emissive:0xff2020,emissiveIntensity:.25,roughness:.3});
+ const lamp=(m,x,y,z,sx,sy,sz)=>{const o=add(new THREE.SphereGeometry(1,20,14),m,x,y,z,g,false);o.scale.set(sx,sy,sz);return o};
+ for(const sd of[-1,1]){lamp(hl,2.1,.66,sd*.56,.05,.11,.24);lamp(hl,1.9,.68,sd*.9,.22,.085,.035);
+  lamp(tl,-2.13,.7,sd*.56,.05,.1,.22);lamp(tl,-1.97,.72,sd*.9,.17,.08,.035)}
  {const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');const gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;g.add(sh)}
- // portières (d'après le croquis) : chaque porte va du bas de caisse au toit et englobe sa vitre ; traits noirs nets
+ // détails au trait noir (d'après l'image de référence)
  const ink=new THREE.MeshBasicMaterial({color:0x111418});
- const seg=(x0,y0,x1,y1,z,th=.032)=>{const L=Math.hypot(x1-x0,y1-y0),m=add(new THREE.BoxGeometry(L+th,th,.014),ink,(x0+x1)/2,(y0+y1)/2,z,g,false);m.rotation.z=Math.atan2(y1-y0,x1-x0);return m};
- const segZ=(x,y,z0,z1)=>{const m=add(new THREE.BoxGeometry(.032,.03,Math.abs(z1-z0)),ink,x,y,(z0+z1)/2,g,false);return m};
+ const seg=(x0,y0,x1,y1,z,th=.03)=>{const L=Math.hypot(x1-x0,y1-y0),m=add(new THREE.BoxGeometry(L+th,th,.014),ink,(x0+x1)/2,(y0+y1)/2,z,g,false);m.rotation.z=Math.atan2(y1-y0,x1-x0);return m};
+ const poly=(pts,z)=>{for(let i=1;i<pts.length;i++)seg(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],z)};
+ const segZ=(x,y,z0,z1)=>add(new THREE.BoxGeometry(.03,.03,Math.abs(z1-z0)),ink,x,y,(z0+z1)/2,g,false);
+ const arc=(cx,cy,r,a0,a1,n=10)=>Array.from({length:n+1},(_,k)=>{const a=a0+(a1-a0)*k/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
  for(const sd of[-1,1]){const zb=sd*.907,zc=sd*.802;
-  // bas des portes (sur la caisse) : avant derrière la roue avant, montant central, arrière qui contourne la roue arrière
-  seg(.9,.42,.9,.93,zb);seg(-.45,.42,-.45,.93,zb);seg(.9,.42,-.95,.42,zb);seg(-.95,.42,-.95,.7,zb);seg(-.95,.7,-1.62,.93,zb);
-  // passage de la caisse au vitrage
-  segZ(.9,.935,zb,zc);segZ(-.45,.935,zb,zc);segZ(-1.62,.935,zb,zc);
-  // haut des portes (cadre des vitres, sur la cabine) : montant avant, toit, montant central, montant arrière
-  seg(.84,.93,.19,1.48,zc);seg(.19,1.48,-1.27,1.48,zc);seg(-.45,.93,-.45,1.48,zc);seg(-1.27,1.48,-1.75,.93,zc);seg(.84,.93,-1.75,.93,zc);
-  for(const x of[.4,-.9])add(new THREE.BoxGeometry(.22,.055,.03),ink,x,.8,sd*.915,g,false)}
- // contour noir de la voiture (coque inversée), même épaisseur sur tous les axes
- {const th=.035,list=[];g.traverse(o=>{if(o.isMesh&&o.material===body)list.push(o)});
-  for(const o of list){const geo=o.geometry.clone();geo.computeBoundingBox();const bb=geo.boundingBox,c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
-   geo.translate(-c.x,-c.y,-c.z);geo.scale(1+2*th/sz.x,1+2*th/sz.y,1+2*th/sz.z);geo.translate(c.x,c.y,c.z);
+  // arches de roues foncées
+  for(const x of[1.3,-1.3]){const ar=add(new THREE.RingGeometry(.39,.47,28,1,0,Math.PI),ink,x,.38,zb+sd*.002,g,false);if(sd<0)ar.rotation.y=Math.PI}
+  // portière avant : bord avant derrière la roue avant, du pied du pare-brise jusqu'en bas
+  seg(.8,.93,.82,.36,zb);segZ(.8,.935,zb,zc);
+  // montant central : un seul trait du toit jusqu'en bas
+  seg(-.475,1.49,-.475,.95,zc);segZ(-.475,.935,zb,zc);seg(-.475,.93,-.475,.36,zb);
+  // portière arrière : depuis le coin arrière de la vitre, puis le long de l'arche de la roue arrière
+  segZ(-1.6,.935,zb,zc);poly([[-1.6,.93],[-1.2,.85],...arc(-1.3,.38,.47,1.35,0,10)],zb);
+  // poignées, ligne de capot
+  for(const x of[-.18,-1.2])add(new THREE.BoxGeometry(.2,.045,.03),ink,x,.84,sd*.915,g,false);
+  seg(.86,.87,1.92,.76,zb);
+  // rétroviseur : bras noir + coque couleur carrosserie
+  add(new THREE.BoxGeometry(.05,.03,.1),ink,.66,1.0,sd*.86,g,false);
+  const mr=add(new THREE.BoxGeometry(.09,.1,.13),body,.64,1.02,sd*.95,g,false);mr.rotation.y=sd*.15;
+  add(new THREE.BoxGeometry(.012,.07,.09),std(0xbfd3e6,{roughness:.1,metalness:.6}),.59,1.02,sd*.955,g,false).rotation.y=sd*.15}
+ // contour noir (coque inversée) : carrosserie, rétroviseurs, phares et feux
+ {const th=.035,list=[];g.traverse(o=>{if(o.isMesh&&(o.material===body||o.material===hl||o.material===tl))list.push(o)});
+  for(const o of list){const geo=o.geometry.clone();geo.computeBoundingBox();const bb=geo.boundingBox,cc=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+   const sw=new THREE.Vector3().copy(sz).multiply(o.scale);geo.translate(-cc.x,-cc.y,-cc.z);geo.scale(1+2*th/sw.x,1+2*th/sw.y,1+2*th/sw.z);geo.translate(cc.x,cc.y,cc.z);
    const ol=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x111418,side:THREE.BackSide}));ol.position.copy(o.position);ol.rotation.copy(o.rotation);ol.scale.copy(o.scale);o.parent.add(ol)}}
  g.userData={W,tl};
  g.set=(p,brake=false)=>{g.visible=true;g.position.set(p.x,0,p.z);g.rotation.y=p.h;W.forEach(w=>w.rotation.z=-p.d/.38);tl.emissiveIntensity=brake?2.2:.2};return g}

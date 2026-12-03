@@ -24,6 +24,7 @@ Dépôt `ff9k8dt6bg-netizen/video-agent-skills`, branche de travail `claude/ferv
 ```
 panneaux/                       SVG officiels des panneaux (AB1, AB2) + SOURCES.md (origine et licence)
 output/code_route/
+  voiture_reference.jpg         image de référence du modèle de voiture
   CHARTE.md                     règles fixes : formats, couleurs, cadrage, mascotte, voitures, son, sources
   GUIDE_NOUVELLE_SESSION.md     ce document
   outils/                       scripts de contrôle (planches de captures, vérification du regard de Lumo)
@@ -103,7 +104,7 @@ Une seule page HTML autonome, rendue **image par image** : la page expose `windo
   - carrefours le long de l'axe z (`ZA=0`, `ZB=-60`, `ZC=-120`, `ZD=-185`) ;
   - maisons, haies et arbres aux couleurs de la charte.
 - **Voitures** : `car(couleur)` → bleu `0x1f63e6` = MA voiture, rouge `0xe8402f` = l'autre.
-  - Le modèle comprend : vitres, portières selon le croquis validé, contour noir, roues qui tournent, feux stop.
+  - Le modèle (citadine à hayon, d'après `voiture_reference.jpg`) comprend : vitres, lignes de portières, poignées, rétroviseurs, phares et feux, contour noir, roues qui tournent, feux stop. Détail dans `CHARTE.md`.
   - Les déplacements utilisent `path()`, `prof()` et `g.set(p, frein)`.
 - **Caméra** : toujours derrière ma voiture, en plongée, pour que la droite de l'écran soit la droite du conducteur. Les scènes A à E se choisissent selon `t` dans `setScene(t)`.
 - **Interface** (HTML par-dessus la 3D) :

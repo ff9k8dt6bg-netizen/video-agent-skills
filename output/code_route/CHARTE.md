@@ -29,9 +29,12 @@ Rythme : un changement visuel toutes les 3 à 6 s (nouvel angle, flèche, étiqu
 - Caméra derrière ma voiture, en plongée : la droite de l'écran est la droite du conducteur.
 
 ## Voitures
-- Carrosserie autour des vitres : pare-brise, lunette arrière, deux vitres par côté séparées par le montant central.
-- Portières dessinées comme sur le croquis validé : chaque porte va du bas de caisse jusqu'au toit et englobe sa vitre (avant : derrière la roue avant jusqu'au montant central ; arrière : du montant central, en contournant la roue arrière, jusqu'au montant arrière). Traits noirs nets, poignées noires.
-- Contour noir autour de la carrosserie (coque inversée, 0,035), pas autour des roues.
+Modèle validé : citadine à hayon, d'après l'image de référence `voiture_reference.jpg` (style dessin plat, traits noirs).
+- Grandes vitres latérales séparées par le montant central, montant arrière épais, pare-brise et lunette du hayon.
+- Lignes de portières placées comme sur la référence : bord avant juste derrière la roue avant ; montant central d'un seul trait du toit jusqu'en bas ; bord arrière qui part du coin arrière de la vitre et suit l'arche de la roue arrière. Pas de trait de bas de caisse ni de trait le long du toit.
+- Poignées noires sous les vitres, arches de roues foncées, ligne de capot, petits rétroviseurs couleur carrosserie.
+- Phares avant blancs et feux arrière rouges qui débordent sur les côtés (les feux arrière s'allument au freinage).
+- Contour noir autour de la carrosserie, des rétroviseurs et des feux (coque inversée, 0,035), pas autour des roues.
 
 ## Sources et exactitude
 - Toute règle et tout panneau sont vérifiés sur les sites officiels (Légifrance pour le Code de la route, Sécurité routière, service-public.fr) avant d'écrire le script.
