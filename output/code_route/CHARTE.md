@@ -28,9 +28,17 @@ Rythme : un changement visuel toutes les 3 à 6 s (nouvel angle, flèche, étiqu
 - Zones sûres : laisser libres environ 180 px en haut, 480 px en bas et 140 px à droite.
 - Caméra derrière ma voiture, en plongée : la droite de l'écran est la droite du conducteur.
 
+## Voitures
+- Carrosserie autour des vitres : pare-brise, lunette arrière, deux vitres par côté séparées par le montant central, lignes de portières et poignées visibles.
+
+## Sources et exactitude
+- Toute règle et tout panneau sont vérifiés sur les sites officiels (Légifrance pour le Code de la route, Sécurité routière, service-public.fr) avant d'écrire le script.
+- Panneaux : uniquement les fichiers officiels du dossier `panneaux/` (voir `panneaux/SOURCES.md`).
+
 ## Son
 - Voix off ElevenLabs : **Corentin** (`IHngRooVccHyPqB4uQkG`), modèle `eleven_multilingual_v2`, réglages stabilité 0,45, similarité 0,8, style 0,35. Horodatage des mots pour caler sous-titres et animations.
 - Petits effets sonores sur les moments clés (apparition d'étiquette, « ding » de bonne réponse, clignotant, freinage).
+- Sons de voitures **doux** : passage feutré (type voiture électrique), démarrage et arrêt avec fondus longs, sans crissement, sans aigus (passe-bas 3,2 kHz), crête à -14 dBFS puis volume 0,8 dans le mix. Jamais de son brutal.
 - Musique douce en fond, sous la voix.
 
 ## Mascotte Lumo (règles fixes pour toutes les vidéos)

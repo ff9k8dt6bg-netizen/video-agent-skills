@@ -110,7 +110,18 @@ function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,
  const s=new THREE.Shape();s.moveTo(-2.05,.32);s.lineTo(2.05,.32);s.lineTo(2.1,.78);s.lineTo(1.95,.9);s.lineTo(-1.95,.92);s.lineTo(-2.1,.8);s.closePath();
  const bg=new THREE.ExtrudeGeometry(s,{depth:1.6,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:3});bg.translate(0,0,-.8);add(bg,body,0,0,0,g);
  const c=new THREE.Shape();c.moveTo(.85,.9);c.lineTo(.2,1.5);c.lineTo(-1.3,1.5);c.lineTo(-1.8,.9);c.closePath();
- const cg=new THREE.ExtrudeGeometry(c,{depth:1.5,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});cg.translate(0,0,-.75);add(cg,std(0x1d2b3a,{roughness:.15,metalness:.3}),0,0,0,g);
+ const cg=new THREE.ExtrudeGeometry(c,{depth:1.5,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});cg.translate(0,0,-.75);add(cg,body,0,0,0,g);
+ // vitres : pare-brise, lunette arrière, vitres de portières avant et arrière (séparées par le montant central)
+ const glass=std(0x1f3247,{roughness:.08,metalness:.45,side:THREE.DoubleSide});
+ const pane=(x0,y0,x1,y1,w)=>{const L=Math.hypot(x1-x0,y1-y0),gl=add(new THREE.BoxGeometry(.03,L*.86,w),glass,(x0+x1)/2,(y0+y1)/2,0,g,false);gl.rotation.z=Math.atan2(-(x1-x0),y1-y0);const nx=(y1-y0)/L,ny=-(x1-x0)/L;const sg=Math.sign(nx*((x0+x1)/2+.55)+ny*0)||1;gl.position.x+=.045*nx*sg;gl.position.y+=.045*ny*sg;return gl};
+ pane(.85,.9,.2,1.5,1.36);pane(-1.8,.9,-1.3,1.5,1.36);
+ const sideWin=pts=>{const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();const geo=new THREE.ShapeGeometry(sh);for(const z of[-.8,.8])add(geo,glass,0,0,z,g,false)};
+ sideWin([[.68,.99],[.16,1.43],[-.38,1.43],[-.38,.99]]);sideWin([[-.52,.99],[-.52,1.43],[-1.24,1.43],[-1.6,.99]]);
+ // portières : joints sombres et poignées
+ const seam=std(0x10161d,{roughness:.6}),handle=std(0xdfe4ea,{roughness:.3,metalness:.6});
+ for(const z of[-.905,.905]){for(const x of[.86,-.45,-1.62])add(new THREE.BoxGeometry(.022,.5,.012),seam,x,.64,z,g,false);
+  add(new THREE.BoxGeometry(2.48,.018,.012),seam,-.38,.88,z,g,false);
+  for(const x of[.42,-.88])add(new THREE.BoxGeometry(.2,.05,.03),handle,x,.76,z*1.005,g,false)}
  add(new THREE.BoxGeometry(1.55,.09,1.62),body,-.55,1.56,0,g);
  const wg=new THREE.CylinderGeometry(.38,.38,.3,20);wg.rotateX(Math.PI/2);const wm=std(0x22262b,{roughness:.9}),hub=std(0xcfd5dc,{roughness:.3,metalness:.5});const W=[];
  for(const[x,z]of[[1.3,-.85],[1.3,.85],[-1.3,-.85],[-1.3,.85]]){const w=new THREE.Group();w.position.set(x,.38,z);g.add(w);add(wg,wm,0,0,0,w);add(new THREE.BoxGeometry(.4,.08,.32),hub,0,0,0,w,false);W.push(w)}
