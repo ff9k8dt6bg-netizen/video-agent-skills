@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Flat design</title>
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1d1b4b}svg{display:block}</style></head><body>
+<svg id="sv" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="story.js"></script>
+<script>
+// Style 7 — flat design : aplats, formes géométriques, 2 tons par objet maximum, aucun dégradé.
+const {cl,io,eo,lerp}=EASE, G=1330; // y du sol
+const C={sky:'#1d1b4b',sky2:'#262463',star:'#fff6d6',earthSea:'#3d8bfd',earthLand:'#43c59e',earthShade:'#2b5fc2',
+ moon:'#c9c6d9',moonDark:'#a9a5c0',moonFar:'#8f8bb0',crater:'#9a96b4',suit:'#f6f4fb',suitS:'#d9d6e8',visor:'#ffb347',visorS:'#f08a24',
+ pack:'#b8b4cc',blue:'#3d5afe',red:'#ff5c6c',pole:'#e9e6f2',flag:'#3d5afe',flagS:'#ffd23c',flagStar:'#ffffff',dust:'#d9d6e8'};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const STARS=(()=>{const r=rng(4),a=[];for(let i=0;i<70;i++)a.push([r()*1080,r()*1150,1.5+r()*3.5,r()*6]);return a})();
+const CRATERS=[[160,1450,90,22],[520,1560,140,30],[880,1420,70,16],[300,1720,180,40],[860,1700,120,28],[640,1380,50,12]];
+function rr(x,y,w,h,r,fill,extra=''){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`}
+function limb(x1,y1,x2,y2,w,c){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}
+window.renderAt=function(t){
+ const S=story(t); let s='';
+ // caméra : zoom lent vers le point d'action
+ const z=1.12+.1*io(S.cam), cx=520, cy=1180;
+ s+=`<rect width="1080" height="1920" fill="${C.sky}"/>`;
+ s+=`<circle cx="540" cy="2300" r="1500" fill="${C.sky2}"/>`;
+ for(const [x,y,r,p] of STARS){const k=.55+.45*Math.sin(t*2.2+p);s+=`<circle cx="${x.toFixed(1)}" cy="${(y+S.cam*12).toFixed(1)}" r="${(r*k).toFixed(2)}" fill="${C.star}"/>`}
+ // Terre (parallaxe lente)
+ const ex=790, ey=430-30*S.cam;
+ s+=`<g><circle cx="${ex}" cy="${ey}" r="150" fill="${C.earthSea}"/>
+  <clipPath id="ec"><circle cx="${ex}" cy="${ey}" r="150"/></clipPath><g clip-path="url(#ec)">
+  <path d="M${ex-120} ${ey-60} q40 -50 90 -20 q30 30 -10 60 q-50 20 -40 70 q-60 -10 -40 -110z" fill="${C.earthLand}"/>
+  <path d="M${ex+30} ${ey+20} q50 -30 90 10 q10 50 -40 80 q-40 0 -50 -90z" fill="${C.earthLand}"/>
+  <circle cx="${ex+70}" cy="${ey+40}" r="170" fill="${C.earthShade}" opacity=".55" transform="translate(40,0)"/></g></g>`;
+ s+=`<g transform="translate(${cx},${cy}) scale(${z.toFixed(4)}) translate(${-cx},${-cy})">`;
+ // relief lointain + sol
+ s+=`<path d="M0 1215 L140 1150 L260 1195 L420 1120 L560 1190 L700 1140 L860 1200 L1080 1130 L1080 1300 L0 1300Z" fill="${C.moonFar}"/>`;
+ s+=`<path d="M0 1270 Q540 1215 1080 1270 L1080 1920 L0 1920Z" fill="${C.moon}"/>`;
+ s+=`<path d="M0 1400 Q540 1350 1080 1400 L1080 1920 L0 1920Z" fill="${C.moonDark}" opacity=".35"/>`;
+ for(const [x,y,w,h] of CRATERS)s+=`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${C.crater}"/><ellipse cx="${x}" cy="${y+h*.25}" rx="${w*.8}" ry="${h*.7}" fill="${C.moonDark}"/>`;
+ // astronaute
+ const ax=lerp(-160,430,S.walk), lift=S.hop*34, gy=G-lift;
+ // empreintes
+ const steps=Math.floor(Math.min(t,2.0)*5.2/Math.PI*2);
+ for(let i=1;i<=steps;i++){const u=eo(i*Math.PI/2/5.2/2.0);const fx=lerp(-160,430,u)+(i%2?-18:18);if(fx<ax-30)s+=`<ellipse cx="${fx.toFixed(1)}" cy="${G+6}" rx="26" ry="8" fill="${C.moonDark}"/>`}
+ // ombre au sol
+ s+=`<ellipse cx="${ax}" cy="${G+8}" rx="${110-lift*.8}" ry="16" fill="${C.moonDark}"/>`;
+ // mât : en bas = point de prise ; angle 0 = vertical
+ const ang=lerp(-38,0,S.raise), baseY=lerp(lerp(G-210,G-300,S.raise),G+40,S.plant), baseX=ax+lerp(70,120,S.raise);
+ const planted=S.plant>=1, PL=560;
+ const pbx=planted?ax+120+0:baseX, pby=planted?G+40:baseY-lift*(1-S.plant);
+ const rad=ang*Math.PI/180, tx=pbx+Math.sin(rad)*PL, ty=pby-Math.cos(rad)*PL;
+ const hx=pbx+Math.sin(rad)*PL*.35, hy=pby-Math.cos(rad)*PL*.35; // main sur le mât
+ const L0=(sd)=>sd*Math.sin(S.phase)*28*S.walking;
+ const body=`
+  ${rr(-100,-330,62,170,22,C.pack)}${rr(-100,-330,26,170,14,'#a29db9')}
+  ${limb(-26,-150,-26+Math.sin(L0(1)*Math.PI/180)*140,-150+Math.cos(L0(1)*Math.PI/180)*140,52,C.suitS)}
+  ${limb(26,-150,26+Math.sin(L0(-1)*Math.PI/180)*140,-150+Math.cos(L0(-1)*Math.PI/180)*140,52,C.suit)}
+  ${rr(-75,-335,150,200,46,C.suit)}${rr(20,-335,55,200,30,C.suitS)}
+  ${rr(-40,-280,80,56,12,C.blue)}<circle cx="-18" cy="-252" r="9" fill="${C.red}"/><circle cx="12" cy="-252" r="9" fill="#ffe066"/>
+  ${rr(-75,-170,150,26,10,C.suitS)}
+  <circle cx="0" cy="-405" r="92" fill="${C.suit}"/><path d="M0 -497 A92 92 0 0 1 0 -313 A70 92 0 0 0 0 -497Z" fill="${C.suitS}"/>
+  <rect x="-62" y="-455" width="124" height="96" rx="44" fill="${C.visor}"/><rect x="-6" y="-455" width="68" height="96" rx="40" fill="${C.visorS}"/>
+  <rect x="-44" y="-440" width="26" height="40" rx="12" fill="#fff" opacity=".85"/>`;
+ // bras arrière (balancier) + bras avant (mât ou salut)
+ const backA=-Math.sin(S.phase)*30*S.walking+lerp(0,10,S.raise);
+ const bk=`${limb(-50,-300,-50+Math.sin(backA*Math.PI/180)*120,-300+Math.cos(backA*Math.PI/180)*120,44,C.suitS)}`;
+ let front;
+ const sx=ax+46, sy=gy-300; // épaule avant (monde)
+ if(S.salute>0&&planted){const a1=lerp(30,155,S.salute)*Math.PI/180;const ex1=46+Math.sin(a1)*80,ey1=-300+Math.cos(a1)*60*(1-S.salute)-S.salute*95;const hx2=lerp(ex1+30,52,S.salute),hy2=lerp(ey1+70,-430,S.salute);
+  front=`${limb(46,-300,ex1,ey1,46,C.suit)}${limb(ex1,ey1,hx2,hy2,42,C.suit)}<circle cx="${hx2}" cy="${hy2}" r="26" fill="${C.suitS}"/>`}
+ else{const lhx=hx-ax, lhy=hy-gy; const exx=(46+lhx)/2+30, eyy=(-300+lhy)/2+25;
+  front=`${limb(46,-300,exx,eyy,46,C.suit)}${limb(exx,eyy,lhx,lhy,42,C.suit)}<circle cx="${lhx}" cy="${lhy}" r="26" fill="${C.suitS}"/>`}
+ // poussière (derrière le mât)
+ let dust='';if(S.dust>=0&&S.dust<1.6){const k=eo(S.dust/1.2),o=1-cl(S.dust/1.6);for(let i=0;i<7;i++){const a=Math.PI*(i/6),d=40+k*170;dust+=`<circle cx="${(pbx+Math.cos(a)*d*(i%2?1:.8)).toFixed(1)}" cy="${(G+10-Math.sin(a)*d*.45).toFixed(1)}" r="${(20+k*38*(1-i%2*.3)).toFixed(1)}" fill="${C.dust}" opacity="${o.toFixed(2)}"/>`}}
+ // drapeau (ondulation)
+ const fw=230*cl(S.unfurl,0,1.2), fh=150; let flag='';
+ if(planted||S.plant>0){ if(fw>2){let top='',bot='';const n=12;for(let i=0;i<=n;i++){const u=i/n,x=tx+u*fw,w=Math.sin(u*5-S.wave*7)*14*u;top+=`${i?'L':'M'}${x.toFixed(1)} ${(ty+8+w).toFixed(1)} `;bot=`L${x.toFixed(1)} ${(ty+8+fh+w).toFixed(1)} `+bot}
+   flag=`<path d="${top}${bot}Z" fill="${C.flag}"/><rect x="${tx}" y="${ty+8+Math.sin(-S.wave*7)*0}" width="${Math.min(fw,34)}" height="${fh}" fill="${C.flagS}"/>`;
+   const mx=tx+fw*.42, my=ty+8+fh/2+Math.sin(.42*5-S.wave*7)*14*.42;
+   if(fw>80)flag+=`<polygon points="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const r=i%2?16:38,a=-Math.PI/2+i*Math.PI/5;return (mx+Math.cos(a)*r).toFixed(1)+','+(my+Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="${C.flagStar}"/>`}}
+ else{ // drapeau roulé autour du mât
+  flag=`<line x1="${tx}" y1="${ty}" x2="${(tx*.75+pbx*.25).toFixed(1)}" y2="${(ty*.75+pby*.25).toFixed(1)}" stroke="${C.flag}" stroke-width="26" stroke-linecap="round"/>`}
+ s+=dust;
+ s+=`<g transform="translate(${ax.toFixed(1)},${gy.toFixed(1)})">${bk}${body}</g>`;
+ s+=`<line x1="${pbx.toFixed(1)}" y1="${pby.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${C.pole}" stroke-width="12" stroke-linecap="round"/>`+flag;
+ s+=`<g transform="translate(${ax.toFixed(1)},${gy.toFixed(1)})">${front}</g>`;
+ s+='</g>';
+ document.getElementById('sv').innerHTML=s;
+};
+window.READY=true;
+</script></body></html>
