@@ -71,7 +71,7 @@ def M_water(deep='#0a2a4a',shallow='#1e6a8a',speed=40):
     fc=n.inputs['W'].driver_add('default_value'); fc.driver.expression=f'frame/{speed}'
     bump=nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value=.45; nt.links.new(n.outputs['Fac'],bump.inputs['Height']); nt.links.new(bump.outputs['Normal'],b.inputs['Normal'])
     r=ramp(nt,deep,shallow,n.outputs['Fac']); nt.links.new(r.outputs['Color'],b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value=.2; b.inputs['Specular IOR Level'].default_value=.3; return m
+    b.inputs['Roughness'].default_value=.3; b.inputs['Specular IOR Level'].default_value=.2; return m
 def M_emit(col,s=5.0):
     m=D.materials.new('emit'); m.use_nodes=True; nt=m.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF'])
     e=nt.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=hexrgb(col); e.inputs[1].default_value=s; nt.links.new(e.outputs[0],nt.nodes['Material Output'].inputs[0]); return m
@@ -123,7 +123,7 @@ def world_color(col,s=1.0):
     w=D.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=hexrgb(col); w.node_tree.nodes['Background'].inputs[1].default_value=s; return w
 def sun(rot_deg,col,energy,angle=2.0):
     bpy.ops.object.light_add(type='SUN',rotation=[math.radians(a) for a in rot_deg]); l=bpy.context.object; l.data.color=hexrgb(col)[:3]; l.data.energy=energy; l.data.angle=math.radians(angle)
-    try: l.data.specular_factor=.25
+    try: l.data.specular_factor=.12
     except: pass
     return l
 def point(loc,col,energy,radius=.1):
@@ -169,11 +169,12 @@ def cam_keys(c,keys,focus_obj=None):
     return tgt
 
 # ---------------- character planes (2D sprite sequences rendered by chars.html) ----------------
-def char_plane(name,seqdir,nframes,loc,height=1.7,tint='#ffffff',cam=None,start=1,shadow=True,billboard=True):
-    # sprite viewBox: x[-260,260] y[-360,20] ; feet at y=0 -> plane origin at feet
-    w=520/300*height; h=380/300*height
+def char_plane(name,seqdir,nframes,loc,height=1.7,tint='#ffffff',cam=None,start=1,shadow=True,billboard=True,box=False):
+    # sprite viewBox (svg units, 300 = character height): normal x[-260,260] y[-360,20]; box x[-300,300] y[-470,130]; feet at y=0 -> plane origin at feet
+    x0,y0,bw,bh=(-300,-470,600,600) if box else (-260,-360,520,380)
+    w=bw/300*height; h=bh/300*height
     bpy.ops.mesh.primitive_plane_add(size=1,location=(0,0,0)); o=bpy.context.object; o.name=name
-    for v in o.data.vertices: v.co.x*=w; v.co.y=(v.co.y+0.5)*h-20/300*height
+    for v in o.data.vertices: v.co.x*=w; v.co.y=(v.co.y+0.5)*h-(y0+bh)/300*height
     bpy.ops.object.transform_apply(); o.rotation_euler=(math.radians(90),0,0); bpy.ops.object.transform_apply(rotation=True)
     o.location=loc
     m=D.materials.new(name+'_m'); m.use_nodes=True; nt=m.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF'])

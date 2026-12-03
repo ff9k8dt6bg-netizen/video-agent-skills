@@ -21,6 +21,8 @@ def L_sky(kind='day'):
     if kind=='gold':  world_sky('gold',1.1,math.radians(90)); sun((25,0,180),'#ffc070',4.5)
     sea_plane('#061a33','#145a80' if kind!='gold' else '#3a5a6a')
     islands(seed=3 if kind=='aegean' else 7,n=9 if kind=='aegean' else 5,dist=(60,380) if kind=='aegean' else (200,500))
+    if kind=='gold':
+        sphere((0,320,235),18,M_emit('#ffe6b0',3.2),sub=3); sphere((0,322,235),55,M_glowfade('#ffb050',2,.1),sub=4)
     if kind=='gold': clouds(40,(18,24),(20,160),(-60,60),seed=5,col='#ffd6a0',emit=.5,scale=1.6)
     else: clouds(26,(28,60),(10,260),(-90,90),seed=4,col='#fff0e0',emit=.35)
     return {}

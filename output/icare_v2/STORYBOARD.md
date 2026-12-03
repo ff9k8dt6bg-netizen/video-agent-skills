@@ -39,36 +39,42 @@ Format : vertical 1080x1920, 30 fps, environ 44 s. Rendu des décors dans Blende
 - **Interdit :** pyramides, palmiers, obélisques, hiéroglyphes, sphinx égyptien (j'en avais par erreur dans la v1 : îles en cône qui ressemblaient à des pyramides), et pas de temple grec classique à fronton, qui serait anachronique.
 - **Costumes :** pagne et ceinture pour les hommes. Minos a une couronne de lys et de plumes, comme sur la fresque du « Prince aux lys », pas de couronne médiévale.
 
-## Plans
+## Plans (version finale : 22 plans calés sur les mots de la voix)
 Abréviations : PL = plan large, PM = plan moyen, GP = gros plan, ¾ = trois-quarts.
 
 | # | Temps | Lieu | Angle | Mouvement caméra | Émotion | Action |
 |---|-------|------|-------|------------------|---------|--------|
-| 1 | 0,0–2,4 | L1 | plongée, Icare sur le tiers droit | chute avec lui et rotation lente | panique | Icare tombe en tournoyant, plumes arrachées |
-| 2 | 2,4–4,8 | L2 | ¾ gauche, PM en contre-plongée légère | travelling avant lent | fierté | Dédale lève les ailes, bougies qui vacillent, poussière |
-| 3 | 4,8–7,2 | L3 | PL en contre-plongée, Dédale sur le tiers gauche | travelling latéral (parallaxe des bateaux) | assurance | Dédale marche sur le quai, voiles et mouettes |
-| 4 | 7,2–8,8 | L4 | GP ¾ droit, colonnes floues | zoom lent | malice | Dédale déroule le plan du Labyrinthe |
-| 5 | 8,8–11,0 | L6 | plongée verticale, vue « drone » | descente et rotation | mystère | le Labyrinthe, des torches qui dessinent le chemin |
-| 6 | 11,0–12,6 | L5 | contre-plongée de face | poussée lente | colère | Minos pointe du doigt |
-| 7 | 12,6–14,4 | L7 | PL de profil, tour sur le tiers gauche | montée verticale | oppression | la tour, la lune, des gardes |
-| 8 | 14,4–16,6 | L2 | plongée ¾ droit | travelling latéral | tristesse | Dédale et Icare assis dans le rayon de lune, Icare pleure |
-| 9 | 16,6–19,0 | L2 | GP de profil sur la table | travelling latéral | concentration | plumes collées, la cire coule |
-| 10 | 19,0–21,0 | L8 | PM de face, Dédale décentré à gauche | zoom lent | sérieux | Dédale lève le doigt, Icare écoute en ¾ |
-| 11 | 21,0–23,0 | L10 | contre-plongée vers le soleil | panoramique vertical vers le haut | menace | soleil éclatant, petite silhouette d'Icare |
-| 12 | 23,0–25,2 | L8 | ¾ de dos | grue qui monte en reculant | exaltation | ils sautent du toit et s'envolent |
-| 13 | 25,2–27,0 | L9 | PL en plongée | parallaxe latérale | émerveillement | deux silhouettes au-dessus des îles |
-| 14 | 27,0–29,4 | L9 | GP ¾ gauche | travelling qui l'accompagne, nuages qui défilent | joie | Icare rit, cheveux au vent |
-| 15 | 29,4–31,8 | L10 | contre-plongée | panoramique vertical vers le haut | euphorie contre peur | Icare monte, Dédale petit en bas |
-| 16 | 31,8–33,2 | L10 | GP de profil sur l'aile | zoom lent et tremblement | inquiétude | la cire fond et goutte |
-| 17 | 33,2–34,8 | L1 | PM ¾ droit | recul et tremblement | choc | les plumes s'arrachent |
-| 18 | 34,8–37,2 | L11 | PL de profil | panoramique qui descend | drame | chute en arc, plouf |
-| 19 | 37,2–40,0 | L11 | ras de l'eau | travelling avant lent | deuil | plumes qui flottent, Icaria au loin, Dédale plane au-dessus |
-| 20 | 40,0–44,0 | L4 | GP ¾ gauche, au coucher | zoom lent | complicité | Dédale parle à la caméra (appel à commenter) |
+| 1 | 0,00–2,25 | L1 | plongée | chute avec lui | panique | Icare tombe en tournoyant, plumes qui remontent |
+| 2 | 2,25–4,75 | L2 | ¾ gauche, contre-plongée légère | travelling avant | fierté | Dédale lève les ailes, rayon de lune, poussière |
+| 3 | 4,75–7,05 | L3 | PM, Dédale sur le tiers gauche | travelling latéral | assurance | Dédale marche sur le quai du port minoen |
+| 4 | 7,05–8,60 | L4 | GP ¾ droit, colonnes floues | zoom lent | malice | Dédale tient le plan du Labyrinthe |
+| 5 | 8,60–9,80 | L5 | PL ¾ gauche | travelling avant | orgueil | Minos devant son trône d'albâtre |
+| 6 | 9,80–11,70 | L6 | plongée verticale | descente et rotation | mystère | le Labyrinthe, chemin de torches |
+| 7 | 11,70–14,20 | L5 | contre-plongée de face | poussée lente | colère | Minos pointe du doigt, bouche synchronisée |
+| 8 | 14,20–16,00 | L7 | PL | montée verticale | oppression | la tour sur la falaise, la nuit |
+| 9 | 16,00–18,00 | L2 | plongée ¾ droit | travelling | tristesse | Dédale et Icare assis dans le rayon de lune |
+| 10 | 18,00–20,10 | L2 | PM ¾ droit | travelling | concentration | Dédale colle des plumes, bougies |
+| 11 | 20,10–22,45 | L8 | profil | travelling | concentration | sur le toit à l'aube : plumes et pot de cire |
+| 12 | 22,45–24,00 | L8 | PM de face, Dédale décentré | zoom lent | sérieux | Dédale lève le doigt (bouche synchronisée), Icare inquiet |
+| 13 | 24,00–26,35 | L10 | contre-plongée vers le soleil | panoramique vertical vers le haut | menace | soleil, petite silhouette d'Icare |
+| 14 | 26,35–27,60 | L8 | ¾ arrière | grue qui recule | exaltation | ils sautent du toit et s'envolent |
+| 15 | 27,60–28,90 | L9 | plongée | parallaxe | émerveillement | au-dessus des îles de la mer Égée |
+| 16 | 28,90–31,10 | L9 | GP ¾ gauche | accompagne Icare, nuages proches | joie | Icare rit, cheveux au vent |
+| 17 | 31,10–33,55 | L10 | contre-plongée | panoramique vertical | euphorie contre peur | Icare monte, Dédale inquiet en dessous |
+| 18 | 33,55–34,75 | L10 | GP | tremblement | inquiétude | la cire fond et goutte |
+| 19 | 34,75–36,40 | L1 | PM ¾ droit | recul et tremblement | choc | les plumes s'arrachent |
+| 20 | 36,40–38,40 | L11 | PL de profil | panoramique qui descend | drame | chute, plouf (anneau et gerbe d'eau) |
+| 21 | 38,40–41,90 | L11 | ras de l'eau | travelling avant | deuil | plumes qui flottent, Icaria au loin, Dédale plane |
+| 22 | 41,90–46,10 | L4 (coucher) | GP ¾ gauche | zoom lent | complicité | Dédale parle à la caméra (bouche synchronisée) |
 
 **Règles respectées :**
-- Jamais plus de 2 plans de suite dans le même lieu (2 et 8–9 dans L2, 15–16 dans L10, 18–19 dans L11).
-- Seuls deux plans sont de face (6 et 10), et ils ne se suivent jamais.
+- Jamais plus de 2 plans de suite dans le même lieu (9–10 dans L2, 11–12 dans L8, 20–21 dans L11).
+- Plans de face : 7 et 12 seulement, jamais consécutifs.
 - 11 lieux.
+
+**Écarts par rapport au premier storyboard :**
+- Plan 14 : la vue de ¾ dos est devenue ¾ arrière en recul, parce que les personnages 2D n'ont pas de vue de dos.
+- Plan 8 : sans gardes.
 
 ## Personnages : 8 expressions et 6 poses chacun
 - **Personnages :** Dédale (vieil inventeur, barbe blanche), Icare (adolescent bouclé), Minos (roi, couronne de lys).

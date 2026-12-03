@@ -142,7 +142,8 @@ function character(o,t){const k=o.k,P=PAL[k],PO=POSES[o.pose||'repos'];let s='';
   for(let i=0;i<3;i++){const sway=Math.sin(t*2.2+i)*4;s+=`<path d="M${6+i*10} -290 Q${30+i*22+sway} -360 ${70+i*20+sway} -${370-i*14}" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M${6+i*10} -290 Q${30+i*22+sway} -360 ${70+i*20+sway} -${370-i*14}" fill="none" stroke="${['#2bb0b0','#e05a8a','#3a7ad8'][i]}" stroke-width="7" stroke-linecap="round"/>`}}
  s+=face(k,o,t,P)+'</g></g>';
  return s}
-window.draw=function(o){const G=document.getElementById('G');document.getElementById('rimcol').setAttribute('flood-color',o.rim||'#7fb0ff');
+window.draw=function(o){const G=document.getElementById('G');const sv=document.getElementById('sv');
+ if(o.box){sv.setAttribute('viewBox','-300 -470 600 600');sv.setAttribute('width','1000');sv.setAttribute('height','1000')}else{sv.setAttribute('viewBox','-260 -360 520 380');sv.setAttribute('width','1040');sv.setAttribute('height','760')}document.getElementById('rimcol').setAttribute('flood-color',o.rim||'#7fb0ff');
  const L=o.light||1;document.getElementById('rimoff').setAttribute('dx',-7*L);
- G.innerHTML=`<g transform="${o.flip?'scale(-1,1)':''}">`+character(o,o.t||0)+'</g>'};
+ G.innerHTML=`<g transform="rotate(${o.spin||0} 0 -170) ${o.flip?'scale(-1,1)':''}">`+character(o,o.t||0)+'</g>'};
 </script></body></html>
