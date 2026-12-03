@@ -31,14 +31,14 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
 const io=u=>{u=cl(u);return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2},eo=u=>1-Math.pow(1-cl(u),3),back=u=>{u=cl(u);const c=1.7;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
 R.setSize(1080,1920,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8ebe6);scene.fog=new THREE.Fog(0xe8ebe6,42,85);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdcefe0);scene.fog=new THREE.Fog(0xdcefe0,42,85);
 const cam=new THREE.PerspectiveCamera(50,1080/1920,.1,300);
 const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
 function add(geo,mat,x=0,y=0,z=0,parent=scene,shadow=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m}
 
 // ---- sol : herbe, routes, trottoirs à coins arrondis
 const RW=3.6,EXT=60; // demi-largeur de chaussée
-add(new THREE.PlaneGeometry(200,200),std(0xb7c9a6),0,-.02,0).rotation.x=-Math.PI/2;
+add(new THREE.PlaneGeometry(200,200),std(0x5fa94a),0,-.02,0).rotation.x=-Math.PI/2;
 const asphalt=std(0x474c55,{roughness:.92});
 add(new THREE.BoxGeometry(2*EXT,.02,2*RW),asphalt,0,0,0);add(new THREE.BoxGeometry(2*RW,.021,2*EXT),asphalt,0,0,0);
 const side=std(0xe6e2da,{roughness:.85}),SW=2.6,CR=2.4;
@@ -51,15 +51,16 @@ for(const sx of[-1,1])for(const sz of[-1,1]){ // trottoir en L arrondi dans chaq
 const paint=new THREE.MeshBasicMaterial({color:0xdfe3e8});
 for(let d=RW+3;d<EXT;d+=3.2)for(const s of[-1,1]){add(new THREE.PlaneGeometry(1.6,.16),paint,s*(d+.8),.025,0,scene,false).rotation.x=-Math.PI/2;add(new THREE.PlaneGeometry(.16,1.6),paint,0,.025,s*(d+.8),scene,false).rotation.x=-Math.PI/2}
 // maisons + arbres
-const roofM=[std(0xb8826b),std(0x8f8a86),std(0xa77c63),std(0x7f8790)],wallM=[std(0xf1ebe0),std(0xeee4d4),std(0xe9e6e1),std(0xf0e6dc),std(0xe6e2d6)];
+const roofM=[std(0xd2643c),std(0xe08a3c),std(0xb8553a),std(0x6f7780)],wallM=[std(0xfaf1e2),std(0xf6e3c8),std(0xf3ece4),std(0xf7e0d2),std(0xeef0e2)];
 function house(x,z,w,d,h,k,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
  add(new THREE.BoxGeometry(w,h,d),wallM[k%5],0,h/2,0,g);const r=new THREE.CylinderGeometry(0,.5,1,4,1);r.rotateY(Math.PI/4);const rm=add(r,roofM[k%4],0,h+.9,0,g);rm.scale.set(w*1.5,1.8,d*1.5);
  const win=std(0x2f4a66,{roughness:.2,metalness:.1});for(let i=0;i<Math.floor(w/1.6);i++){add(new THREE.BoxGeometry(.8,.8,.05),win,-w/2+.9+i*1.6,h*.62,d/2+.02,g,false)}
  add(new THREE.BoxGeometry(.9,1.5,.06),std(0x6b4f3a),w/2-.9,.75,d/2+.03,g,false)}
-const trunk=std(0x7a5a3c),leaf=[std(0x7fa77a),std(0x8fb486),std(0x6f9870)];
+const trunk=std(0x7a5a3c),leaf=[std(0x2f8a3c),std(0x46a447),std(0x237536)];
 function tree(x,z,s=1,k=0){add(new THREE.CylinderGeometry(.15*s,.2*s,1.2*s,8),trunk,x,.6*s,z);add(new THREE.IcosahedronGeometry(1*s,1),leaf[k%3],x,1.9*s,z).scale.y=1.15}
 [[10,-11,6,5,3.2,0],[19,-10,5,6,3.8,1],[-11,-10,5,5,3,2],[-19,-12,6,5,3.6,3],[-10,10.5,5,4.5,3.1,4],[-18.5,11,6,5,3.5,1],[11,11,5,5,3.3,2],[20,10.5,6,4.5,3.4,0],[10,-21,6,5,3.6,3],[-10.5,-21,5,6,3.2,4],[10,21,5,5,3,1],[-10,21,6,5,3.4,0]].forEach(([x,z,w,d,h,k])=>house(x,z,w,d,h,k));
-[[7.2,-7.3,1],[-7.3,-7.2,.9],[7.3,7.3,1.1],[-7.2,7.4,.95],[15,-7.4,.9],[-15,7.4,1],[7.4,16,1],[-7.4,-16,1.05],[7.4,-28,1],[-7.4,27,1],[26,7.4,1],[-26,-7.4,.9]].forEach(([x,z,s],i)=>tree(x,z,s,i));
+{const hedge=std(0x2f7f3a);for(const sx of[-1,1])for(const sz of[-1,1])for(let d=9;d<40;d+=4.2){add(new THREE.BoxGeometry(2.6,.7,.8),hedge,sx*d,.35,sz*(RW+SW+.7));add(new THREE.BoxGeometry(.8,.7,2.6),hedge,sx*(RW+SW+.7),.35,sz*d)}}
+[[4.6+2.6+8,-7.2,.8],[-23,7.3,1.1],[7.3,-34,1],[-7.3,35,1.1],[34,-7.3,1],,[-7.3,-7.2,.9],[7.3,7.3,1.1],[-7.2,7.4,.95],[15,-7.4,.9],[-15,7.4,1],[7.4,16,1],[-7.4,-16,1.05],[7.4,-28,1],[-7.4,27,1],[26,7.4,1],[-26,-7.4,.9]].forEach(([x,z,s],i)=>tree(x,z,s,i));
 
 // ---- voitures jouet lisibles
 function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,{roughness:.35,metalness:.1});
@@ -82,11 +83,12 @@ RED.rotation.y=Math.PI;      // avant vers -x
 
 // ---- aides visuelles au sol
 const mBasic=(c,o=.85)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
-function groundArrow(color){const g=new THREE.Group();scene.add(g);const m=mBasic(color);
+function groundArrow(color){const g=new THREE.Group();scene.add(g);const m=mBasic(color);const wm=mBasic(0xffffff);
  const shaft=add(new THREE.PlaneGeometry(1,1.1),m,0,0,0,g,false);shaft.rotation.x=-Math.PI/2;
- const hs=new THREE.Shape();hs.moveTo(0,1.1);hs.lineTo(1.8,0);hs.lineTo(0,-1.1);hs.closePath();const head=add(new THREE.ShapeGeometry(hs),m,0,0,0,g,false);head.rotation.x=-Math.PI/2;
- g.userData={shaft,head,m};g.position.y=.05;return g}
-function setArrow(a,len,op){const {shaft,head,m}=a.userData;a.visible=op>0.01&&len>.05;m.opacity=.85*op;shaft.scale.x=Math.max(.01,len);shaft.position.x=len/2;head.position.x=len}
+ const hs=new THREE.Shape();hs.moveTo(0,1.1);hs.lineTo(1.8,0);hs.lineTo(0,-1.1);hs.closePath();const head=add(new THREE.ShapeGeometry(hs),m,0,0,0,g,false);head.rotation.x=-Math.PI/2;head.renderOrder=2;shaft.renderOrder=2;
+ const ws=add(new THREE.PlaneGeometry(1,1.5),wm,0,-.01,0,g,false);ws.rotation.x=-Math.PI/2;const wh=add(new THREE.ShapeGeometry(hs),wm,0,-.01,0,g,false);wh.rotation.x=-Math.PI/2;wh.scale.set(1.3,1.36,1);
+ g.userData={shaft,head,m,ws,wh,wm};g.position.y=.05;return g}
+function setArrow(a,len,op){const {shaft,head,m,ws,wh,wm}=a.userData;a.visible=op>0.01&&len>.05;m.opacity=.92*op;wm.opacity=.9*op;shaft.scale.x=Math.max(.01,len);shaft.position.x=len/2;head.position.x=len;ws.scale.x=Math.max(.01,len+.2);ws.position.x=len/2-.1;wh.position.x=len-.25}
 const ARR_R=groundArrow(0x2ee66b); ARR_R.position.set(8,.05,-1.8);ARR_R.rotation.y=Math.PI;      // trajectoire de la rouge (vers -x)
 const ARR_B=groundArrow(0x2ee66b); ARR_B.position.set(1.8,.05,2.6);ARR_B.rotation.y=Math.PI/2;   // trajectoire de la bleue (vers -z)
 const STOPZ=add(new THREE.PlaneGeometry(3.2,1.1),mBasic(0xe8833a,.0),1.8,.06,3.0,scene,false);STOPZ.rotation.x=-Math.PI/2;
