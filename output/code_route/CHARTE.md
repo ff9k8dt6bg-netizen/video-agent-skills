@@ -29,7 +29,9 @@ Rythme : un changement visuel toutes les 3 à 6 s (nouvel angle, flèche, étiqu
 - Caméra derrière ma voiture, en plongée : la droite de l'écran est la droite du conducteur.
 
 ## Voitures
-- Carrosserie autour des vitres : pare-brise, lunette arrière, deux vitres par côté séparées par le montant central, lignes de portières et poignées visibles.
+- Carrosserie autour des vitres : pare-brise, lunette arrière, deux vitres par côté séparées par le montant central.
+- Portières dessinées comme sur le croquis validé : chaque porte va du bas de caisse jusqu'au toit et englobe sa vitre (avant : derrière la roue avant jusqu'au montant central ; arrière : du montant central, en contournant la roue arrière, jusqu'au montant arrière). Traits noirs nets, poignées noires.
+- Contour noir autour de la carrosserie (coque inversée, 0,035), pas autour des roues.
 
 ## Sources et exactitude
 - Toute règle et tout panneau sont vérifiés sur les sites officiels (Légifrance pour le Code de la route, Sécurité routière, service-public.fr) avant d'écrire le script.
@@ -39,6 +41,8 @@ Rythme : un changement visuel toutes les 3 à 6 s (nouvel angle, flèche, étiqu
 - Voix off ElevenLabs : **Corentin** (`IHngRooVccHyPqB4uQkG`), modèle `eleven_multilingual_v2`, réglages stabilité 0,45, similarité 0,8, style 0,35. Horodatage des mots pour caler sous-titres et animations.
 - Petits effets sonores sur les moments clés (apparition d'étiquette, « ding » de bonne réponse, clignotant, freinage).
 - Sons de voitures **doux** : passage feutré (type voiture électrique), démarrage et arrêt avec fondus longs, sans crissement, sans aigus (passe-bas 3,2 kHz), crête à -14 dBFS puis volume 0,8 dans le mix. Jamais de son brutal.
+- Transitions : souffle d'air doux synthétisé (bruit rose filtré, montée 0,4 s, extinction 0,7 s), calé pour que son sommet tombe sur le flash. Jamais de « whoosh » à attaque sèche (le « POC »).
+- Début de séquence : petit carillon de deux notes (sol, do) à attaque douce, à la place du « boing ».
 - Musique douce en fond, sous la voix.
 
 ## Mascotte Lumo (règles fixes pour toutes les vidéos)

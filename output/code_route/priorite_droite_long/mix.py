@@ -1,4 +1,5 @@
 import json,subprocess
+subprocess.run(["python3","sfx_doux.py"],check=True)
 # sons de voiture doux : tirés du passage feutré (montée = démarrage, descente = arrêt), sans aigus, fondus longs, crête à -14 dBFS
 SRC="audio/sfx_carpass.mp3"
 DOUX={"carpass":"atrim=0:2.5,afade=t=in:d=0.5,afade=t=out:st=1.7:d=0.8",
@@ -12,10 +13,10 @@ for k,f in DOUX.items():
 OFF={"hook":.3,"question":5.3,"answer":14.6,"piege1":25.8,"piege2":35.6,"panneau":48.9,"recap":56.6}
 DUR=68.0
 # effets : (fichier, temps, volume)
-FX=[("pop",.3,.6),("alert",.5,.45),("pop",6.7,.5),("tick",11.3,.9),("tick",12.3,.9),("tick",13.3,.9),("ding",14.55,.8),("brake",15.1,.8),("pop",14.75,.4),("carpass",16.6,.8),("engine",21.0,.8),("pop",21.0,.4),
- ("whoosh",24.85,.7),("alert",25.85,.45),("brake",27.6,.8),("pop",28.45,.4),("pop",29.65,.45),("carpass",30.3,.8),("engine",33.2,.8),
- ("whoosh",34.85,.7),("alert",35.65,.45),("ding",38.5,.75),("pop",38.65,.4),("carpass",39.6,.8),("pop",42.25,.45),("pop",43.2,.45),
- ("whoosh",48.15,.7),("ding",51.3,.75),("whoosh",55.85,.7),("pop",56.65,.45),("ding",58.8,.6),("pop",60.95,.45),("pop",63.4,.5),("ding",65.6,.6)]
+FX=[("popd",.3,.6),("chime",.5,.45),("popd",6.7,.5),("tick",11.3,.9),("tick",12.3,.9),("tick",13.3,.9),("ding",14.55,.8),("brake",15.1,.8),("popd",14.75,.4),("carpass",16.6,.8),("engine",21.0,.8),("popd",21.0,.4),
+ ("swoosh",24.55,.7),("chime",25.85,.45),("brake",27.6,.8),("popd",28.45,.4),("popd",29.65,.45),("carpass",30.3,.8),("engine",33.2,.8),
+ ("swoosh",34.55,.7),("chime",35.65,.45),("ding",38.5,.75),("popd",38.65,.4),("carpass",39.6,.8),("popd",42.25,.45),("popd",43.2,.45),
+ ("swoosh",47.85,.7),("ding",51.3,.75),("swoosh",55.55,.7),("popd",56.65,.45),("ding",58.8,.6),("popd",60.95,.45),("popd",63.4,.5),("ding",65.6,.6)]
 inp=[];flt=[];k=0
 def addin(f):
   global k;inp.extend(["-i",f]);k+=1;return k-1
@@ -25,7 +26,8 @@ for sid,o in OFF.items():
 flt.append(f"{''.join(vl)}amix=inputs={len(vl)}:normalize=0,apad=whole_dur={DUR}[voice]")
 fl=[]
 for n,(f,t,v) in enumerate(FX):
-  i=addin(f"audio/sfx_{f}_doux.wav" if f in DOUX else f"audio/sfx_{f}.mp3");flt.append(f"[{i}:a]adelay={int(t*1000)}:all=1,volume={v}[f{n}]");fl.append(f"[f{n}]")
+  LOC={"swoosh":"audio/sfx_swoosh_doux.wav","chime":"audio/sfx_chime_doux.wav","popd":"audio/sfx_pop_doux.wav"}
+  i=addin(LOC.get(f) or (f"audio/sfx_{f}_doux.wav" if f in DOUX else f"audio/sfx_{f}.mp3"));flt.append(f"[{i}:a]adelay={int(t*1000)}:all=1,volume={v}[f{n}]");fl.append(f"[f{n}]")
 flt.append(f"{''.join(fl)}amix=inputs={len(fl)}:normalize=0,apad=whole_dur={DUR}[fx]")
 m=addin("audio/music.mp3")
 flt.append(f"[{m}:a]atrim=0:{DUR},volume=0.22,afade=t=in:d=1.5,afade=t=out:st={DUR-3}:d=3[mus]")

@@ -117,11 +117,6 @@ function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,
  pane(.85,.9,.2,1.5,1.36);pane(-1.8,.9,-1.3,1.5,1.36);
  const sideWin=pts=>{const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();const geo=new THREE.ShapeGeometry(sh);for(const z of[-.8,.8])add(geo,glass,0,0,z,g,false)};
  sideWin([[.68,.99],[.16,1.43],[-.38,1.43],[-.38,.99]]);sideWin([[-.52,.99],[-.52,1.43],[-1.24,1.43],[-1.6,.99]]);
- // portières : joints sombres et poignées
- const seam=std(0x10161d,{roughness:.6}),handle=std(0xdfe4ea,{roughness:.3,metalness:.6});
- for(const z of[-.905,.905]){for(const x of[.86,-.45,-1.62])add(new THREE.BoxGeometry(.022,.5,.012),seam,x,.64,z,g,false);
-  add(new THREE.BoxGeometry(2.48,.018,.012),seam,-.38,.88,z,g,false);
-  for(const x of[.42,-.88])add(new THREE.BoxGeometry(.2,.05,.03),handle,x,.76,z*1.005,g,false)}
  add(new THREE.BoxGeometry(1.55,.09,1.62),body,-.55,1.56,0,g);
  const wg=new THREE.CylinderGeometry(.38,.38,.3,20);wg.rotateX(Math.PI/2);const wm=std(0x22262b,{roughness:.9}),hub=std(0xcfd5dc,{roughness:.3,metalness:.5});const W=[];
  for(const[x,z]of[[1.3,-.85],[1.3,.85],[-1.3,-.85],[-1.3,.85]]){const w=new THREE.Group();w.position.set(x,.38,z);g.add(w);add(wg,wm,0,0,0,w);add(new THREE.BoxGeometry(.4,.08,.32),hub,0,0,0,w,false);W.push(w)}
@@ -129,6 +124,23 @@ function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,
  const tl=new THREE.MeshStandardMaterial({color:0x8a1010,emissive:0xff2020,emissiveIntensity:.2});for(const z of[-.6,.6])add(new THREE.BoxGeometry(.06,.16,.36),tl,-2.14,.7,z,g,false);
  {const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');const gr=x.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;g.add(sh)}
+ // portières (d'après le croquis) : chaque porte va du bas de caisse au toit et englobe sa vitre ; traits noirs nets
+ const ink=new THREE.MeshBasicMaterial({color:0x111418});
+ const seg=(x0,y0,x1,y1,z,th=.032)=>{const L=Math.hypot(x1-x0,y1-y0),m=add(new THREE.BoxGeometry(L+th,th,.014),ink,(x0+x1)/2,(y0+y1)/2,z,g,false);m.rotation.z=Math.atan2(y1-y0,x1-x0);return m};
+ const segZ=(x,y,z0,z1)=>{const m=add(new THREE.BoxGeometry(.032,.03,Math.abs(z1-z0)),ink,x,y,(z0+z1)/2,g,false);return m};
+ for(const sd of[-1,1]){const zb=sd*.907,zc=sd*.802;
+  // bas des portes (sur la caisse) : avant derrière la roue avant, montant central, arrière qui contourne la roue arrière
+  seg(.9,.42,.9,.93,zb);seg(-.45,.42,-.45,.93,zb);seg(.9,.42,-.95,.42,zb);seg(-.95,.42,-.95,.7,zb);seg(-.95,.7,-1.62,.93,zb);
+  // passage de la caisse au vitrage
+  segZ(.9,.935,zb,zc);segZ(-.45,.935,zb,zc);segZ(-1.62,.935,zb,zc);
+  // haut des portes (cadre des vitres, sur la cabine) : montant avant, toit, montant central, montant arrière
+  seg(.84,.93,.19,1.48,zc);seg(.19,1.48,-1.27,1.48,zc);seg(-.45,.93,-.45,1.48,zc);seg(-1.27,1.48,-1.75,.93,zc);seg(.84,.93,-1.75,.93,zc);
+  for(const x of[.4,-.9])add(new THREE.BoxGeometry(.22,.055,.03),ink,x,.8,sd*.915,g,false)}
+ // contour noir de la voiture (coque inversée), même épaisseur sur tous les axes
+ {const th=.035,list=[];g.traverse(o=>{if(o.isMesh&&o.material===body)list.push(o)});
+  for(const o of list){const geo=o.geometry.clone();geo.computeBoundingBox();const bb=geo.boundingBox,c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+   geo.translate(-c.x,-c.y,-c.z);geo.scale(1+2*th/sz.x,1+2*th/sz.y,1+2*th/sz.z);geo.translate(c.x,c.y,c.z);
+   const ol=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x111418,side:THREE.BackSide}));ol.position.copy(o.position);ol.rotation.copy(o.rotation);ol.scale.copy(o.scale);o.parent.add(ol)}}
  g.userData={W,tl};
  g.set=(p,brake=false)=>{g.visible=true;g.position.set(p.x,0,p.z);g.rotation.y=p.h;W.forEach(w=>w.rotation.z=-p.d/.38);tl.emissiveIntensity=brake?2.2:.2};return g}
 const BLUE=car(0x1f63e6),RED=car(0xe8402f);
