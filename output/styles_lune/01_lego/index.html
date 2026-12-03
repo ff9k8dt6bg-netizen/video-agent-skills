@@ -109,7 +109,7 @@ window.renderAt=function(t){
  const fwW=r.fw/240;
  for(const f of FLAG){const x0=f.i*cw;const vis=!r.rolled&&x0<fwW;f.t.visible=f.s.visible=vis;if(!vis)continue;
   const u=(x0+cw/2)/(230/240),k=cl((fwW-x0)/cw),z=.3+Math.sin(u*5-S.wave*7)*.07*u,y=pt.y-.04-(f.j+.5)*rh+Math.sin(u*4-S.wave*7)*.03*u;
-  f.t.position.set(pt.x+x0+cw/2,y,z);f.t.scale.set(k,1,1);f.t.rotation.y=Math.cos(u*5-S.wave*7)*.35*u;f.s.position.set(pt.x+x0+cw/2,y,z+.04);f.s.scale.set(k,1,k)}
+  f.t.position.set(pt.x+x0+cw/2,y,z);f.t.scale.set(k,1,1);f.t.rotation.y=0;f.s.position.set(pt.x+x0+cw/2,y,z+.04);f.s.scale.set(k,1,k)}
  // poussière
  for(const d of DUST){const tt=S.dust;d.m.visible=tt>=0&&tt<1.8;if(!d.m.visible)continue;const g=1.9;const y=Math.max(.04,.05+d.vy*tt-g*tt*tt);
   d.m.position.set(pb.x+d.vx*tt,y,.3+d.vz*tt);d.m.rotation.set(d.spin*tt,0,d.spin*tt*.7);const sc=tt<1.2?1:cl(1-(tt-1.2)/.6);d.m.scale.setScalar(Math.max(.001,sc))}
