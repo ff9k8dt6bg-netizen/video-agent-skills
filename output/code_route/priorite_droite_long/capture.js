@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const {spawn}=require('child_process');const path=require('path');
 (async()=>{
   const dir=__dirname, fps=+(process.argv[2]||30), dur=+(process.argv[3]||6), out=path.join(dir,'video.mp4');
-  const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
   const pg=await b.newPage({viewport:{width:1080,height:1920}});
   pg.on('pageerror',e=>console.error('PAGEERR',e.message)); pg.on('console',m=>{if(m.type()==='error')console.error('CONSOLE',m.text())});
   await pg.goto('file://'+path.join(dir,'index.html'));
