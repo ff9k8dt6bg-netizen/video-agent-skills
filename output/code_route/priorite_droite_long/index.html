@@ -22,7 +22,7 @@ canvas{display:block;position:absolute;inset:0}
 .ri{display:flex;align-items:center;gap:24px;background:#fff;border-radius:30px;padding:24px 30px;margin-bottom:22px;font-weight:800;font-size:42px;line-height:1.2;color:#14213d;box-shadow:0 14px 40px rgba(20,40,70,.18)}
 .ri .b{flex:none;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
-#sub{position:absolute;left:50%;top:1000px;transform:translateX(-50%);background:#e8402f;color:#fff;font-weight:800;font-size:50px;padding:22px 44px;border-radius:999px;box-shadow:0 16px 40px rgba(232,64,47,.4);white-space:nowrap}
+#sub{position:absolute;left:640px;top:1000px;transform:translateX(-50%);background:#e8402f;color:#fff;font-weight:800;font-size:44px;padding:20px 38px;border-radius:999px;box-shadow:0 16px 40px rgba(232,64,47,.4);white-space:nowrap}
 </style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="vig"></div>
@@ -94,14 +94,15 @@ function tree(x,z,s,k){add(new THREE.CylinderGeometry(.15*s,.2*s,1.2*s,8),trunk,
  for(let x=RW+4;x<48;x+=3)for(const s of[-1,1])add(new THREE.BoxGeometry(2.4,.8,.8),hedge,x,.4,ZB+s*(NL+.8));
  add(new THREE.BoxGeometry(40,.03,26),std(0xc9b45a,{roughness:1}),RW+26,0,ZC-15.5,scene,false);
  for(let x=RW+7;x<48;x+=5.5)tree(x,ZC+DL+1.6,.95+r()*.3,k++);}
-// panneau AB1 (triangle, croix noire droite) avant le carrefour D
-function signTex(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');const tri=(r)=>{x.beginPath();x.moveTo(256,256-r);x.lineTo(256+r*.866,256+r*.5);x.lineTo(256-r*.866,256+r*.5);x.closePath()};
- x.translate(0,40);x.lineJoin='round';x.lineWidth=40;x.fillStyle='#d81e1e';x.strokeStyle='#d81e1e';tri(230);x.fill();x.stroke();x.fillStyle='#fff';x.strokeStyle='#fff';x.lineWidth=12;tri(160);x.fill();x.stroke();
- x.fillStyle='#111';x.fillRect(256-13,256-100,26,190);x.fillRect(256-78,256-18,156,26);return new THREE.CanvasTexture(c)}
-const SIGN=new THREE.Group();scene.add(SIGN);SIGN.position.set(RW+1.3,0,ZD+20);
+// panneau AB1 : fichier SVG officiel uniquement (dossier panneaux/ à la racine du dépôt), jamais redessiné
+const SIGN_SRC='../../../panneaux/AB1.svg';
+const SIGN=new THREE.Group();scene.add(SIGN);SIGN.position.set(RW+1.3,0,ZD+20);SIGN.visible=false;
 add(new THREE.CylinderGeometry(.06,.06,2.6,12),std(0x9aa3ad,{metalness:.5,roughness:.35}),0,1.3,0,SIGN);
-{const st=signTex();st.encoding=THREE.sRGBEncoding;const m=add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,transparent:true,alphaTest:.5,roughness:.5,side:THREE.FrontSide}),0,3.15,.08,SIGN);m.castShadow=false;
- const bk=add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,color:0x8a9099,transparent:true,alphaTest:.5}),0,3.15,.06,SIGN);bk.rotation.y=Math.PI}
+const SIGN_READY=new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+  const k=Math.min(1024/img.width,1024/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(1024-w)/2,1024-h,w,h);const st=new THREE.CanvasTexture(c);st.encoding=THREE.sRGBEncoding;st.anisotropy=8;
+  add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,transparent:true,alphaTest:.3,roughness:.5}),0,3.15,.08,SIGN).castShadow=false;
+  const bk=add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,color:0x8a9099,transparent:true,alphaTest:.3}),0,3.15,.06,SIGN);bk.rotation.y=Math.PI;window.SIGN_OK=true;res()};
+ img.onerror=()=>{console.warn('Panneau officiel introuvable : '+SIGN_SRC);window.SIGN_OK=false;res()};img.src=SIGN_SRC});
 SIGN.rotation.y=-.25;
 
 // ================= VOITURES =================
@@ -148,7 +149,7 @@ scene.add(new THREE.HemisphereLight(0xdce8ff,0x8a9078,.7));
 const sun=new THREE.DirectionalLight(0xffe9cc,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun);scene.add(sun.target);
 
 // ================= LUMO (mascotte, rendue dans un encart) =================
-const LS=new THREE.Scene();const LC=new THREE.PerspectiveCamera(30,330/440,.1,50);LC.position.set(1.4,2.6,9.2);LC.lookAt(0,2.05,0);
+const LS=new THREE.Scene();const LC=new THREE.PerspectiveCamera(30,330/440,.1,50);LC.position.set(0,2.6,9.2);LC.lookAt(0,2.05,0);
 LS.add(new THREE.HemisphereLight(0xeaf2ff,0xb8c4a8,.6));{const k=new THREE.DirectionalLight(0xfff1dc,1.6);k.position.set(4,7,6);LS.add(k);const r2=new THREE.DirectionalLight(0xbcd4ff,1.0);r2.position.set(-5,4,-5);LS.add(r2)}
 {const pm=new THREE.PMREMGenerator(R);const env=new THREE.Scene();env.background=new THREE.Color(0x8d97a3);LS.environment=pm.fromScene(env).texture}
 const DARK=std(0x1b2230,{roughness:.3}),WHITE=std(0xffffff,{roughness:.25}),MOUTH=std(0x4a1520,{roughness:.6}),TONGUE=std(0xff7a8a);
@@ -169,30 +170,69 @@ const TALK=ad(FACE,new THREE.SphereGeometry(.09,24,16),MOUTH,0,-.21,0);TALK.scal
 const LIGHTS=[0xff3b30,0xffb000,0x2ee66b].map((c,i)=>{const y=2.55-i*.62;const vis=ad(LUMO,new THREE.CylinderGeometry(.3,.3,.34,24,1,true,-Math.PI/2,Math.PI),std(0x1b2230,{side:THREE.DoubleSide}),0,y+.08,.6);vis.rotation.x=Math.PI/2;
  const m=new THREE.MeshStandardMaterial({color:0x2a2a2a,emissive:c,emissiveIntensity:0,roughness:.2});const l=ad(LUMO,new THREE.CylinderGeometry(.24,.24,.06,32),m,0,y,.47);l.rotation.x=Math.PI/2;return{m,c}});
 const GLOW=new THREE.PointLight(0xffffff,0,3);LUMO.add(GLOW);
-const ARMS=[-1,1].map(sd=>{const p=new THREE.Group();p.position.set(sd*.85,2.3,0);LUMO.add(p);ad(p,new THREE.CapsuleGeometry(.08,.5,6,12),caseM,0,-.33,0);ad(p,new THREE.SphereGeometry(.14,20,14),std(0xf6f7f8),0,-.66,0);return{p,sd}});
-// humeur de Lumo au fil du temps : [t, feu (0 rouge,1 orange,2 vert), expression, bras]
-const MOOD=[[0,0,'surprise','point'],[5.3,1,'neutre','down'],[14.6,2,'content','up1'],[25.0,0,'surprise','up2'],[33,0,'neutre','down'],[35.6,0,'surprise','point'],[38.5,2,'content','up1'],[48.3,1,'neutre','point'],[51.24,2,'content','up1'],[56.0,2,'neutre','down'],[63.3,2,'content','wave']];
-function lumoAt(t){const m=MOOD.filter(q=>q[0]<=t).pop();const [t0,light,ex,arm]=m;const since=t-t0;
+const glove=std(0xf6f7f8);
+const ARMS=[-1,1].map(sd=>{const p=new THREE.Group();p.position.set(sd*.85,2.3,0);LUMO.add(p);ad(p,new THREE.CapsuleGeometry(.08,.5,6,12),caseM,0,-.33,0);const hand=ad(p,new THREE.SphereGeometry(.14,20,14),glove,0,-.66,0);
+ const thumb=ad(p,new THREE.CapsuleGeometry(.06,.12,6,10),glove,0,-.66,0);thumb.visible=false;
+ const fing=new THREE.Group();p.add(fing);fing.visible=false;[-.09,-.03,.03,.09].forEach((x,k)=>ad(fing,new THREE.CapsuleGeometry(.032,.11+(k==1||k==2?.03:0),4,8),glove,x,.2,0));ad(fing,new THREE.CapsuleGeometry(.032,.08,4,8),glove,-.17,.06,0).rotation.z=.8;
+ return{p,sd,hand,thumb,fing}});
+// humeur (couleur du feu + expression) : [t, feu (0 rouge,1 orange,2 vert), expression]
+const MOOD=[[0,0,'surprise'],[5.3,1,'neutre'],[14.6,2,'content'],[25.0,0,'surprise'],[33,0,'neutre'],[35.6,0,'surprise'],[38.5,2,'content'],[48.3,1,'neutre'],[51.24,2,'content'],[56.0,2,'neutre'],[63.3,2,'content']];
+// consignes par phrase : [début de phrase, cible du regard, geste]. Le regard ne change qu'au début d'une phrase.
+// cibles : 'viewer' (le spectateur) | 'inter' | 'red' | 'blue' | 'lane' | 'sign' (monde 3D) | 'chips' | 'r2' | 'r3' (éléments d'interface)
+// gestes : 'rest' | 'point' (bras vers la cible) | 'thumb' (ce qu'il faut faire) | 'stop' (ce qu'il ne faut pas faire, + « non » de la tête)
+const CUES=[[0.3,'inter','point'],[2.83,'viewer','rest'],[5.3,'inter','point'],[6.69,'red','point'],[8.44,'viewer','rest'],[10.06,'viewer','rest'],
+ [14.6,'blue','thumb'],[15.45,'red','point'],[19.84,'viewer','thumb'],
+ [25.8,'lane','point'],[28.29,'lane','stop'],[29.8,'red','point'],
+ [35.6,'red','point'],[38.53,'red','point'],[42.22,'chips','point'],
+ [48.9,'viewer','rest'],[51.24,'sign','point'],
+ [56.6,'viewer','rest'],[58.77,'r2','thumb'],[60.91,'r3','point'],[63.33,'viewer','thumb']];
+const BASE_YAW=.2; // corps légèrement tourné vers la droite (vers l'action), jamais vers la gauche
+const worldTarget={inter:()=>V(0,0,ZA),red:()=>RED.position.clone().setY(1),blue:()=>BLUE.position.clone().setY(1),lane:()=>V(9,0,ZB),sign:()=>V(SIGN.position.x,3.15,SIGN.position.z)};
+const toScreen=v=>{const p=v.clone().project(cam);return[(p.x+1)/2*1080,(1-p.y)/2*1920]};
+const lumoScreen=v=>{const p=v.clone().project(LC);return[(p.x+1)/2*330,1000+(1-p.y)/2*440]};
+let FACE_S,SHOULDER_S;
+function prepareCues(){ // position moyenne de chaque cible à l'écran pendant sa phrase (le regard reste ensuite immobile)
+ LUMO.rotation.set(0,BASE_YAW,0);LUMO.updateMatrixWorld(true);LC.updateMatrixWorld();
+ FACE_S=lumoScreen(FACE.getWorldPosition(new THREE.Vector3()));SHOULDER_S=lumoScreen(ARMS[1].p.getWorldPosition(new THREE.Vector3()));
+ const rect=id=>{const e=$(id),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+ const ui={chips:[540,560],r2:[(60+930)/2,430+96+22+48],r3:[(60+930)/2,430+2*(96+22)+48]};
+ CUES.forEach((c,i)=>{const t0=c[0],t1=i<CUES.length-1?CUES[i+1][0]:TL.dur;c.t0=t0;
+  if(c[1]==='viewer'){c.s=null;return}
+  if(ui[c[1]]){c.s=ui[c[1]];return}
+  let sx=0,sy=0;const n=6,te=Math.min(t1,t0+3);for(let k=0;k<n;k++){const ts=t0+.15+(te-t0-.3)*k/(n-1);setScene(ts);cam.updateMatrixWorld();const [x,y]=toScreen(worldTarget[c[1]]());sx+=x/n;sy+=y/n}c.s=[sx,sy]})}
+function poseOf(c,t){ // valeurs cibles d'une consigne : pupilles, tête, bras droit (côté action), bras gauche, pouce, paume
+ let gx=0,gy=0,m=0;if(c.s){const dx=c.s[0]-FACE_S[0],dy=c.s[1]-FACE_S[1],L=Math.hypot(dx,dy)||1;gx=dx/L;gy=dy/L;m=Math.min(1,L/300)}
+ const P={px:gx*m,py:gy*m,yaw:BASE_YAW+.28*Math.max(0,gx)*m,pitch:.1*gy*m,R:[0,0,.25],L:[0,0,-.25],thumb:0,palm:0};
+ if(c[2]==='point'&&c.s){const ph=Math.atan2(-(c.s[1]-SHOULDER_S[1]),c.s[0]-SHOULDER_S[0]);P.R=[0,0,cl(ph+Math.PI/2,.45,2.95)]}
+ else if(c[2]==='thumb'){P.R=[0,0,1.95];P.thumb=1}
+ else if(c[2]==='stop'){P.R=[0,0,1.75];P.palm=1}
+ return P}
+const mixP=(a,b,u)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].map((v,i)=>lerp(v,b[k][i],u)):lerp(a[k],b[k],u);return o};
+function lumoAt(t){const m=MOOD.filter(q=>q[0]<=t).pop();const [t0,light,ex]=m;const since=t-t0;
  const speaking=TL.words.find(w=>t>=w.t0-.02&&t<=w.t1+.02);
- // feu (clignote pendant le compte à rebours)
+ // feu (clignote pendant le compte à rebours : c'est le signal, pas un mouvement du corps)
  let on=light,blink=(t>=11.2&&t<14.4)?(Math.floor((t-11.2)*4)%2===0):true;
  LIGHTS.forEach((l,i)=>{const a=i===on&&blink;l.m.color.set(a?l.c:0x2a2a2a);l.m.emissiveIntensity=a?2.4:0});GLOW.color.set(LIGHTS[on].c);GLOW.intensity=blink?1.3:0;GLOW.position.set(0,2.55-on*.62,1.1);
- // yeux
- const blinkLid=((t*1.0)%3.7)<.12;
- for(const E of EYES){const sc=ex==='surprise'?1.18:1;E.w.scale.set(sc,sc,.55*sc);E.p.scale.set(ex==='surprise'?.75:1,ex==='surprise'?.75:1,.45);E.p.position.z=E.eR*(ex==='surprise'?.5:.36);E.p.position.y=ex==='content'?E.eR*.12:0;
-  E.p.position.x=E.eR*.18*Math.sin(t*.7);E.lid.rotation.x=blinkLid?.2:(ex==='surprise'?-1.75:ex==='content'?-.5:-1.05);E.b.position.y=E.eR*(ex==='surprise'?1.75:ex==='content'?1.5:1.38);E.b.rotation.z=E.s*(ex==='surprise'?-.18:ex==='content'?-.1:.06)}
+ // consigne courante + transition douce (0,25 s) depuis la précédente, puis immobile
+ let ci=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k][0])ci=k;
+ const cur=poseOf(CUES[ci],t),prev=ci>0?poseOf(CUES[ci-1],t):cur;const u=(t<CUES[0][0])?1:io((t-CUES[ci][0])/.25);const P=mixP(prev,cur,u);
+ // yeux : aucune animation automatique, seulement la cible de la phrase
+ for(const E of EYES){const sc=ex==='surprise'?1.18:1;E.w.scale.set(sc,sc,.55*sc);E.p.scale.set(ex==='surprise'?.75:1,ex==='surprise'?.75:1,.45);E.p.position.z=E.eR*(ex==='surprise'?.5:.36);
+  E.p.position.x=E.eR*.32*P.px;E.p.position.y=-E.eR*.32*P.py;E.lid.rotation.x=ex==='surprise'?-1.75:ex==='content'?-.5:-1.05;E.b.position.y=E.eR*(ex==='surprise'?1.75:ex==='content'?1.5:1.38);E.b.rotation.z=E.s*(ex==='surprise'?-.18:ex==='content'?-.1:.06)}
  // bouche : parle (ouverture syllabique) sinon expression
  if(speaking){const k=.25+.85*Math.abs(Math.sin((t-speaking.t0)*Math.PI*7));TALK.visible=true;TALK.scale.set(1.1,k*1.25,.3);SMILE.visible=BIG.visible=false}
  else{TALK.visible=ex==='surprise';TALK.scale.set(.9,1.1,.3);SMILE.visible=ex==='neutre';BIG.visible=ex==='content'}
- // bras
- const pop=back(since/.35);for(const A of ARMS){let r=[0,0,A.sd*.3];
-  if(arm==='up2')r=[-.5,0,A.sd*lerp(.3,2.5,pop)];
-  else if(arm==='up1')r=A.sd>0?[0,0,lerp(.3,2.6,pop)]:[0,0,-.3];
-  else if(arm==='point')r=A.sd>0?[0,-.6,lerp(.3,1.6,pop)]:[0,0,-.3];
-  else if(arm==='wave')r=A.sd>0?[0,0,2.5+.35*Math.sin(since*10)]:[0,0,-.3];
-  A.p.rotation.set(...r)}
- // corps : apparition, respiration, petit saut à chaque changement d'humeur
- const ent=back((t-.15)/.45);LUMO.scale.setScalar(Math.max(.001,ent));LUMO.position.y=.06*Math.sin(t*2.4)+.25*Math.max(0,1-since/.3)*Math.sin(cl(since/.3)*Math.PI);LUMO.rotation.y=-.25+.08*Math.sin(t*.9);LUMO.rotation.z=.03*Math.sin(t*1.7)}
+ // bras (droit = côté de l'action à l'écran)
+ ARMS[1].p.rotation.set(...P.R);ARMS[0].p.rotation.set(...P.L);
+ const th=ARMS[1].thumb;const q=P.R[2];th.visible=P.thumb>.5;th.position.set(.2*Math.sin(q)-.04*Math.cos(q),-.66+.2*Math.cos(q)+.04*Math.sin(q),.03);th.rotation.set(0,0,-q);
+ const fg=ARMS[1].fing;fg.visible=P.palm>.5;fg.position.set(0,-.66,.02);fg.rotation.set(0,0,-q);
+ ARMS[1].hand.scale.set(1+.3*P.palm,1+.3*P.palm,1-.5*P.palm);
+ // tête « non » au début d'une consigne « stop »
+ let shake=0;if(CUES[ci][2]==='stop'){const k=t-CUES[ci][0];shake=k<1.0?.13*Math.sin(k*Math.PI*2*2.5)*(1-k):0}
+ // corps : apparition, petit saut seulement aux changements d'humeur (jamais pendant une question), aucun balancement
+ const ent=back((t-.15)/.45);LUMO.scale.setScalar(Math.max(.001,ent));
+ const hop=(t>=8.44&&t<14.6)?0:.22*Math.max(0,1-since/.3)*Math.sin(cl(since/.3)*Math.PI);LUMO.position.y=hop;
+ LUMO.rotation.set(P.pitch,Math.max(.02,P.yaw+shake),0)}
 
 // ================= INTERFACE =================
 const $=id=>document.getElementById(id);
@@ -200,7 +240,7 @@ const TITLES=[[0,'Code de la route','Le carrefour piège','#14213d'],[5.3,'Pas d
  [25.0,'Piège n°1','La petite route à droite','#e8402f'],[35.0,'Piège n°2','Le chemin de terre','#e8402f'],[48.3,'Le panneau','Ce triangle avec une croix ?','#14213d'],[51.24,'Panneau AB1','Priorité à droite','#1f9d55'],[56.0,'À retenir','Priorité à droite','#1f9d55']];
 function titleAt(t){const i=TITLES.filter(q=>q[0]<=t).length-1;const [t0,k,ti,c]=TITLES[i];$('kick').textContent=k;$('title').textContent=ti;$('title').style.color=c;$('title').style.fontSize=Math.min(70,780/(ti.length*.6))+'px';
  const a=back((t-t0)/.4),c0=back((t-.1)/.5);$('card').style.transform=`translateY(${(1-c0)*-300}px) scale(${i?lerp(.92,1,a):1})`;$('card').style.opacity=(1-win(t,55.6,56.4,.2,.2)*0)}
-function pin(el,v3,op,s=1){const v=v3.clone().project(cam);el.style.opacity=op.toFixed(3);if(op<=0)return;const hw=el.offsetWidth/2+40;el.style.left=(cl((v.x+1)/2*1080,hw,1080-hw-100)-el.offsetWidth/2).toFixed(1)+'px';el.style.top=Math.max(380,(1-v.y)/2*1920-el.offsetHeight-18).toFixed(1)+'px';el.style.transform=`scale(${s.toFixed(3)})`;el.style.transformOrigin='50% 100%'}
+function pin(el,v3,op,s=1){const v=v3.clone().project(cam);el.style.opacity=op.toFixed(3);if(op<=0)return;const hw=el.offsetWidth/2+40;let cx=cl((v.x+1)/2*1080,hw,1080-hw-100);const top=Math.max(380,(1-v.y)/2*1920-el.offsetHeight-18);if(top+el.offsetHeight>990&&top<1440)cx=Math.max(cx,350+el.offsetWidth/2);el.style.left=(cx-el.offsetWidth/2).toFixed(1)+'px';el.style.top=top.toFixed(1)+'px';el.style.transform=`scale(${s.toFixed(3)})`;el.style.transformOrigin='50% 100%'}
 function tag(el,text,color,v3,op,s){el.textContent=text;el.style.background=color;el.style.setProperty('--c',color);pin(el,v3,op,s)}
 let lastCard=-1;
 function captions(t){const C=TL.cards;let i=-1;for(let k=0;k<C.length;k++){if(t>=C[k].t0-.08)i=k}
@@ -215,8 +255,8 @@ function orbit(tg,th,el,dist){cam.position.set(tg.x+Math.sin(th)*Math.cos(el)*di
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // ================= RENDU =================
-window.renderAt=function(t){
- RED.visible=BLUE.visible=true;SIGN.visible=true;let tg1=null,tg2=null;
+function setScene(t){
+ RED.visible=BLUE.visible=true;SIGN.visible=!!window.SIGN_OK;let tg1=null,tg2=null;
  setArrow(ARR1,0,0,0,0,0);setArrow(ARR2,0,0,0,0,0);STOPZ.material.opacity=0;STOPZ.rotation.z=0;HALO.material.opacity=0;
  let focus=V(0,0,0);
  if(t<25){ // ----- A : le carrefour (accroche, question, compte à rebours, réponse)
@@ -257,6 +297,9 @@ window.renderAt=function(t){
   $('tag1').style.opacity=0;$('tag2').style.opacity=0;
  }
  cam.updateMatrixWorld();sun.position.set(cam.position.x-14,26,cam.position.z+2);sun.target.position.set(cam.position.x,0,cam.position.z-10);
+}
+window.renderAt=function(t){
+ setScene(t);
  // rendu 3D + Lumo
  R.setScissorTest(false);R.setViewport(0,0,1080,1920);R.clear();R.render(scene,cam);
  lumoAt(t);R.clearDepth();R.setViewport(0,480,330,440);R.setScissor(0,480,330,440);R.setScissorTest(true);R.render(LS,LC);R.setScissorTest(false);
@@ -269,5 +312,6 @@ window.renderAt=function(t){
  $('sub').style.opacity=win(t,63.33,70,.2,.2);$('sub').style.transform=`translateX(-50%) scale(${back((t-63.33)/.4)*(1+.03*Math.sin(t*6))})`;
  const fl=[25,35,48.3,56].reduce((m,s)=>Math.max(m,1-Math.abs(t-s)/.18),0);$('flash').style.opacity=cl(fl).toFixed(3);
 };
-document.fonts.ready.then(()=>{window.renderAt(0);window.READY=true});
+window.cueAt=t=>{let ci=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k][0])ci=k;return CUES[ci].slice(0,3)};
+Promise.all([document.fonts.ready,SIGN_READY]).then(()=>{prepareCues();window.renderAt(0);window.READY=true});
 </script></body></html>
