@@ -1,0 +1,148 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<svg id="sv" width="1040" height="760" viewBox="-260 -360 520 380">
+<defs>
+<clipPath id="hc"><circle cx="0" cy="-218" r="80"/></clipPath>
+<filter id="rim" x="-20%" y="-20%" width="140%" height="140%">
+ <feOffset id="rimoff" in="SourceAlpha" dx="-7" dy="4" result="o"/>
+ <feComposite in="SourceAlpha" in2="o" operator="out" result="edge"/>
+ <feGaussianBlur in="edge" stdDeviation="1.2" result="eb"/>
+ <feFlood id="rimcol" flood-color="#7fb0ff" flood-opacity=".95"/>
+ <feComposite in2="eb" operator="in" result="rimc"/>
+ <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rimc"/></feMerge>
+</filter>
+</defs>
+<g id="G" filter="url(#rim)"></g></svg>
+<script>
+const OL='#1d120b';
+const PAL={
+ icare:{skin:'#f3c49a',sh:'#c98b62',hi:'#ffe2c4',tun:'#efe6d2',tunS:'#bfb39a',tunH:'#fffaf0',belt:'#2f6fb8',hair:'#5a321d',hairH:'#7a4a2c'},
+ dedale:{skin:'#e6b083',sh:'#b67a4e',hi:'#f8d3ae',tun:'#8a5530',tunS:'#5e3820',tunH:'#a8703e',belt:'#d19a32',hair:'#f2eee6',hairH:'#ffffff'},
+ minos:{skin:'#d9a174',sh:'#a86c42',hi:'#f0c49a',tun:'#a8201a',tunS:'#6e120e',tunH:'#cc3a2a',belt:'#e0ac3a',hair:'#1a120d',hairH:'#3a2a20'}};
+const rot=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
+const f1=x=>(+x).toFixed(1);
+function limb(pts,col,w,shc){const d='M'+pts.map(p=>f1(p[0])+' '+f1(p[1])).join(' L');
+ return `<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w+11}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+
+  (shc?`<path d="${d}" fill="none" stroke="${shc}" stroke-width="${w*.35}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${w*.28},0)" opacity=".8"/>`:'')}
+/* ---- poses: [armL ang, armL bend, armR ang, armR bend, legs] ; ang 0 = down, + = outward/up ---- */
+const POSES={
+ repos:   {a:[14,8,14,8],legs:'stand'},
+ pointer: {a:[16,6,95,-4],legs:'stand'},
+ bras_leves:{a:[125,-50,125,-50],legs:'stand'},
+ marche:  {a:[25,20,-10,25],legs:'walk'},
+ vol:     {a:[100,-10,100,-10],legs:'fly'},
+ chute:   {a:[160,30,140,-40],legs:'fall'},
+ assis:   {a:[30,60,30,60],legs:'sit'},
+ travail: {a:[70,70,80,80],legs:'stand'},
+ doigt_leve:{a:[16,6,160,8],legs:'stand'}};
+/* ---- expressions: brows [inner offset, global y], eyes squash, base mouth ---- */
+const EXPR={
+ neutre:{b:[0,0],eye:1,m:'neutral'},
+ joie:{b:[-4,-6],eye:1,m:'smile'},
+ rire:{b:[-6,-8],eye:.25,m:'laugh'},
+ colere:{b:[18,2],eye:.85,m:'grit'},
+ peur:{b:[-12,-12],eye:1.2,m:'scream',sweat:1,small:1},
+ triste:{b:[-16,4],eye:.9,m:'frown',tear:1},
+ inquiet:{b:[-12,0],eye:1,m:'wobbly',sweat:1},
+ concentre:{b:[10,4],eye:.55,m:'tongue'},
+ malice:{b:[8,-2],eye:.7,m:'smirk'}};
+function arm(sd,ang,bend,P){const S=[sd*33,-140],a=ang*Math.PI/180,d=[sd*Math.sin(a),Math.cos(a)];const E=[S[0]+d[0]*44,S[1]+d[1]*44];const d2=rot(d[0],d[1],-sd*bend*Math.PI/180);const Hd=[E[0]+d2[0]*42,E[1]+d2[1]*42];
+ return {svg:limb([S,E,Hd],P.skin,17,null)+`<circle cx="${f1(Hd[0])}" cy="${f1(Hd[1])}" r="12.5" fill="${P.skin}" stroke="${OL}" stroke-width="5.5"/><circle cx="${f1(Hd[0]-3)}" cy="${f1(Hd[1]-4)}" r="4" fill="${P.hi}"/>`+`<circle cx="${sd*35}" cy="-136" r="17" fill="${P.tun}" stroke="${OL}" stroke-width="5.5"/>`,hand:Hd}}
+function wing(sd,W,t){const flap=(W.flap||0)*Math.sin(t*9+(W.ph||0)),lost=W.lost||0;let s=`<g transform="translate(${sd*24},-140) rotate(${f1(sd*(flap*20-4))})">`;const n=9;
+ for(let i=0;i<n;i++){if(lost>0&&((i*37)%n)/n<lost)continue;const flut=Math.sin(t*13+i*1.7)*3*(W.flap||.3);const a=(-18+i*12+flut)*Math.PI/180,L=150+i*9;const tip=[sd*Math.cos(a)*L,-Math.sin(a)*L*.85-10];const ln=Math.hypot(...tip),nx=-tip[1]/ln*28,ny=tip[0]/ln*28;
+  s+=`<path d="M0 0 Q${f1(tip[0]*.55+nx)} ${f1(tip[1]*.55+ny)} ${f1(tip[0])} ${f1(tip[1])} Q${f1(tip[0]*.55-nx)} ${f1(tip[1]*.55-ny)} 0 0Z" fill="${i%2?'#fbf4e4':'#eadcbf'}" stroke="${OL}" stroke-width="4.5" stroke-linejoin="round"/>`+
+   `<path d="M${f1(tip[0]*.15)} ${f1(tip[1]*.15)} L${f1(tip[0]*.85)} ${f1(tip[1]*.85)}" stroke="#c9b48e" stroke-width="3"/>`}
+ s+=`<ellipse cx="${sd*40}" cy="-6" rx="46" ry="20" fill="#e8bf5c" stroke="${OL}" stroke-width="4.5"/><ellipse cx="${sd*34}" cy="-12" rx="22" ry="6" fill="#f8de95"/>`;
+ if(W.drip)for(let k=0;k<5;k++){const ph=(t*1.1+k*.23)%1,x=sd*(14+k*20),y=10+ph*130;s+=`<path d="M${x} ${f1(y-15)} Q${x+7} ${f1(y)} ${x} ${f1(y+6)} Q${x-7} ${f1(y)} ${x} ${f1(y-15)}Z" fill="#f0ab35" stroke="${OL}" stroke-width="3" opacity="${f1(1-ph)}"/>`}
+ return s+'</g>'}
+/* Rhubarb mouth shapes */
+function mouthShape(c,y){const dk='#5a140e',tg='#d25a55';
+ switch(c){
+ case 'A':return `<path d="M-18 ${y} Q0 ${y+5} 18 ${y}" stroke="${OL}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+ case 'B':return `<path d="M-20 ${y-3} Q0 ${y+10} 20 ${y-3} Q0 ${y+2} -20 ${y-3}Z" fill="${dk}" stroke="${OL}" stroke-width="5"/><path d="M-15 ${y-1} L15 ${y-1}" stroke="#fff" stroke-width="4"/>`;
+ case 'C':return `<ellipse cx="0" cy="${y+4}" rx="20" ry="11" fill="${dk}" stroke="${OL}" stroke-width="5"/><path d="M-14 ${y-3} L14 ${y-3}" stroke="#fff" stroke-width="4"/>`;
+ case 'D':return `<path d="M-22 ${y-4} Q0 ${y-8} 22 ${y-4} Q20 ${y+26} 0 ${y+28} Q-20 ${y+26} -22 ${y-4}Z" fill="${dk}" stroke="${OL}" stroke-width="5"/><ellipse cx="0" cy="${y+19}" rx="11" ry="6" fill="${tg}"/><path d="M-16 ${y-3} L16 ${y-3}" stroke="#fff" stroke-width="5"/>`;
+ case 'E':return `<ellipse cx="0" cy="${y+6}" rx="13" ry="16" fill="${dk}" stroke="${OL}" stroke-width="5"/>`;
+ case 'F':return `<ellipse cx="0" cy="${y+4}" rx="8" ry="9" fill="${dk}" stroke="${OL}" stroke-width="5"/>`;
+ case 'G':return `<path d="M-18 ${y} Q0 ${y+12} 18 ${y} Q0 ${y+4} -18 ${y}Z" fill="${dk}" stroke="${OL}" stroke-width="5"/><path d="M-12 ${y-2} L12 ${y-2} L10 ${y+4} L-10 ${y+4}Z" fill="#fff"/>`;
+ case 'H':return `<ellipse cx="0" cy="${y+6}" rx="18" ry="12" fill="${dk}" stroke="${OL}" stroke-width="5"/><ellipse cx="0" cy="${y}" rx="9" ry="5" fill="${tg}"/>`;
+ default:return null}}
+function baseMouth(m,y){const dk='#5a140e';
+ return {neutral:`<path d="M-14 ${y+2} L14 ${y+2}" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`,
+  smile:`<path d="M-24 ${y-4} Q0 ${y+18} 24 ${y-4}" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`,
+  laugh:`<path d="M-28 ${y-6} Q0 ${y-2} 28 ${y-6} Q24 ${y+30} 0 ${y+32} Q-24 ${y+30} -28 ${y-6}Z" fill="${dk}" stroke="${OL}" stroke-width="5"/><path d="M-22 ${y-4} L22 ${y-4} L19 ${y+4} L-19 ${y+4}Z" fill="#fff"/><ellipse cx="0" cy="${y+22}" rx="12" ry="6" fill="#d25a55"/>`,
+  grit:`<path d="M-26 ${y} L26 ${y} L22 ${y+17} L-22 ${y+17}Z" fill="#fff" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/><path d="M-24 ${y+8} L24 ${y+8} M-10 ${y} L-10 ${y+17} M6 ${y} L6 ${y+17}" stroke="${OL}" stroke-width="3"/>`,
+  scream:`<ellipse cx="0" cy="${y+10}" rx="17" ry="24" fill="${dk}" stroke="${OL}" stroke-width="5"/><ellipse cx="0" cy="${y+22}" rx="9" ry="7" fill="#d25a55"/>`,
+  frown:`<path d="M-20 ${y+10} Q0 ${y-8} 20 ${y+10}" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`,
+  wobbly:`<path d="M-20 ${y+4} q5 -6 10 0 t10 0 t10 0 t10 0" fill="none" stroke="${OL}" stroke-width="5.5" stroke-linecap="round"/>`,
+  tongue:`<path d="M-16 ${y+2} L16 ${y+2}" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M6 ${y+2} q6 12 14 0" fill="#d25a55" stroke="${OL}" stroke-width="4"/>`,
+  smirk:`<path d="M-18 ${y+4} Q4 ${y+8} 22 ${y-6}" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`}[m]}
+function face(k,o,t,P){const E=EXPR[o.expr||'neutre'];const g=o.gaze||[0,0];let s='';const ey=-224,mx=g[0]*6,my=g[1]*4;
+ const blink=((t*.37+(k==='icare'?.3:k==='minos'?.6:0))%1)<.03;const sq=blink?.1:E.eye;
+ if(k==='icare')s+=`<ellipse cx="-50" cy="-188" rx="15" ry="8" fill="#f07c74" opacity=".45"/><ellipse cx="50" cy="-188" rx="15" ry="8" fill="#f07c74" opacity=".45"/>`;
+ for(const sd of[-1,1]){const cx=sd*28+mx,cy=ey+my;const ry=19*sq;
+  if(sq<.4&&!blink&&o.expr==='rire'){s+=`<path d="M${cx-15} ${cy+4} Q${cx} ${cy-14} ${cx+15} ${cy+4}" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/>`;continue}
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="17" ry="${f1(ry)}" fill="#fff" stroke="${OL}" stroke-width="4.5"/>`;
+  if(sq>.3){const pr=E.small?5.5:8.5;s+=`<circle cx="${f1(cx+g[0]*7)}" cy="${f1(cy+g[1]*6)}" r="${pr}" fill="#120a06"/><circle cx="${f1(cx+g[0]*7+3)}" cy="${f1(cy+g[1]*6-3)}" r="2.6" fill="#fff"/>`}
+  if(E.eye<.9&&!blink)s+=`<path d="M${cx-18} ${f1(cy-ry+2)} L${cx+18} ${f1(cy-ry+2)}" stroke="${P.skin}" stroke-width="5"/>`}
+ const bw=k==='dedale'?'#f4f1ea':(k==='minos'?'#1a120e':'#4a2a18');
+ for(const sd of[-1,1]){const x0=sd*14+mx,x1=sd*44+mx,yi=ey-30+E.b[0]*.5+E.b[1]+my,yo=ey-30-E.b[0]*.5+E.b[1]+my;
+  if(k==='dedale')s+=`<path d="M${x0} ${yi} L${x1} ${yo}" stroke="${OL}" stroke-width="17" stroke-linecap="round"/>`;s+=`<path d="M${x0} ${yi} L${x1} ${yo}" stroke="${bw}" stroke-width="${k==='dedale'?11:8}" stroke-linecap="round"/>`}
+ const sway=Math.sin(t*2.1)*3;
+ if(k!=='icare'){const bc=k==='dedale'?'#f3efe6':'#1c1410',bs=k==='dedale'?'#cfc6b4':'#0c0806';
+  s+=`<path d="M-62 -205 Q-70 -150 -40 -118 Q-20 ${-95+sway} ${sway} -88 Q20 ${-95+sway} 40 -118 Q70 -150 62 -205 Q40 -170 0 -168 Q-40 -170 -62 -205Z" fill="${bc}" stroke="${OL}" stroke-width="5.5"/>`+
+   `<path d="M20 -168 Q50 -172 62 -205 Q70 -150 40 -118 Q24 -100 ${8+sway} -92 Q36 -130 20 -168Z" fill="${bs}"/>`;
+  if(k==='dedale')s+=`<path d="M-30 -122 Q-10 -110 -4 -140 M30 -122 Q10 -110 4 -140" stroke="#bdb4a2" stroke-width="4" fill="none"/>`}
+ const my0=k==='icare'?-182:-170;
+ let ms=o.mouth&&o.mouth!=='X'?mouthShape(o.mouth,my0):null;
+ if(k!=='icare'){const mo=`<path d="M-44 -188 Q-22 -202 0 -190 Q22 -202 44 -188 Q24 -176 0 -182 Q-24 -176 -44 -188Z" fill="${k==='dedale'?'#fff':'#1c1410'}" stroke="${OL}" stroke-width="4.5"/>`;s+=(ms||baseMouth(EXPR[o.expr||'neutre'].m,my0))+mo}
+ else s+=ms||baseMouth(EXPR[o.expr||'neutre'].m,my0);
+ if(E.sweat)s+=`<path d="M70 -262 q9 15 0 22 q-9 -7 0 -22Z" fill="#9fd8ff" stroke="${OL}" stroke-width="3"/>`;
+ if(E.tear||o.tear){const k2=(t*1.3)%1;for(const sd of[-1,1])s+=`<path d="M${sd*30} -205 q${sd*-3} ${f1(10+k2*20)} ${sd*2} ${f1(22+k2*30)}" stroke="#7cc8ff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>`}
+ return s}
+function character(o,t){const k=o.k,P=PAL[k],PO=POSES[o.pose||'repos'];let s='';const L=o.light||1;
+ const breathe=Math.sin(t*2.4+k.length)*2.5;const legs=PO.legs;
+ if(o.wings)for(const sd of[-1,1])s+=wing(sd,o.wings,t);
+ const long=k==='minos';const hem=long?-8:-60;
+ // legs
+ for(const sd of[-1,1]){let F,K=null;
+  if(legs==='stand')F=[sd*20,-4];
+  else if(legs==='walk'){const ph=Math.sin(t*7+(sd>0?Math.PI:0));F=[sd*14+ph*22,-4-Math.max(0,ph)*10]}
+  else if(legs==='sit'){K=[sd*26,-40];F=[sd*30,-4]}
+  else{const sw=Math.sin(t*(legs==='fall'?14:5)+sd)*14;F=[sd*(legs==='fall'?32:14)+sw*.5,-(legs==='fall'?20:0)+(legs==='fly'?8:0)+sw]}
+  if(long&&legs==='stand')F=[sd*20,-2];
+  const hip=[sd*16,legs==='sit'?-40:-66];
+  s+=limb(K?[hip,K,F]:[hip,F],P.skin,16)+`<ellipse cx="${f1(F[0]+sd*4)}" cy="${f1(F[1]+2)}" rx="15" ry="8" fill="#5e351a" stroke="${OL}" stroke-width="5"/>`}
+ const yo=legs==='sit'?26:0;
+ s+=`<g transform="translate(0,${f1(breathe+yo)})">`;
+ const A=[arm(-1,o.arms?o.arms[0]:PO.a[0],o.arms?o.arms[1]:PO.a[1],P),arm(1,o.arms?o.arms[2]:PO.a[2],o.arms?o.arms[3]:PO.a[3],P)];
+ // tunic: base / shadow / highlight (3 tones) ; L flips shading side
+ const sw2=long?Math.sin(t*2)*4:0;
+ s+=`<path d="M-36 -152 Q0 -162 36 -152 L${long?52+sw2:46} ${hem} Q0 ${hem+9} ${long?-52+sw2:-46} ${hem}Z" fill="${P.tun}" stroke="${OL}" stroke-width="6" stroke-linejoin="round"/>`;
+ s+=`<g transform="scale(${L},1)"><path d="M10 -158 Q26 -156 36 -152 L${long?52:46} ${hem} Q34 ${hem+5} 18 ${hem+7} Q20 -100 10 -158Z" fill="${P.tunS}"/><path d="M-30 -146 Q-26 -120 -34 ${hem+14} L-40 ${hem+4} L-33 -148Z" fill="${P.tunH}" opacity=".9"/></g>`;
+ s+=`<path d="M-40 -110 Q0 -101 40 -110 L41 -97 Q0 -88 -41 -97Z" fill="${P.belt}" stroke="${OL}" stroke-width="5"/><path d="M-36 -107 Q0 -99 36 -107" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>`;
+ if(k==='minos')s+=`<path d="M-38 -150 Q0 -118 38 -150 Q0 -138 -38 -150Z" fill="#e8b440" stroke="${OL}" stroke-width="5"/><path d="M-50 ${hem-4} Q0 ${hem+5} 50 ${hem-4}" stroke="#e8b440" stroke-width="7" fill="none"/>`+[-30,-10,10,30].map(x=>`<circle cx="${x}" cy="-60" r="5" fill="#2bb0b0" stroke="${OL}" stroke-width="2.5"/>`).join('');
+ if(k==='icare')s+=`<path d="M-14 -156 L0 -136 L14 -156" fill="none" stroke="${OL}" stroke-width="4"/>`;
+ s+=`<rect x="-13" y="-168" width="26" height="22" fill="${P.sh}" stroke="${OL}" stroke-width="5"/>`;
+ s+=A[0].svg+A[1].svg;
+ if(o.prop){s+=o.prop==='scroll'?`<g transform="translate(${f1(A[1].hand[0]-10)},${f1(A[1].hand[1]-30)}) rotate(-12)"><rect x="-6" y="0" width="70" height="56" fill="#ecd9a8" stroke="${OL}" stroke-width="4"/><path d="M6 10 h44 v36 h-36 v-26 h26 v16 h-14" fill="none" stroke="#8a5a2a" stroke-width="3.5"/><rect x="-10" y="-6" width="12" height="68" rx="6" fill="#c9a060" stroke="${OL}" stroke-width="4"/></g>`:
+  o.prop==='feather'?`<g transform="translate(${f1(A[1].hand[0])},${f1(A[1].hand[1]-10)}) rotate(${f1(-20+Math.sin(t*3)*8)})"><path d="M0 -60 Q20 -20 0 30 Q-20 -20 0 -60Z" fill="#fbf4e4" stroke="${OL}" stroke-width="4"/><path d="M0 -50 L0 36" stroke="#b9a57e" stroke-width="3"/></g>`:''}
+ // head
+ s+=`<g transform="rotate(${f1((o.headTilt||0)+Math.sin(t*1.7)*1.5)} 0 -160)">`;
+ for(const sd of[-1,1])s+=`<ellipse cx="${sd*80}" cy="-212" rx="14" ry="19" fill="${P.skin}" stroke="${OL}" stroke-width="5.5"/>`;
+ s+=`<circle cx="0" cy="-218" r="80" fill="${P.sh}"/><g clip-path="url(#hc)"><g transform="scale(${L},1)"><circle cx="-16" cy="-228" r="80" fill="${P.skin}"/><ellipse cx="-36" cy="-262" rx="26" ry="14" fill="${P.hi}" transform="rotate(-25 -36 -262)"/></g></g><circle cx="0" cy="-218" r="80" fill="none" stroke="${OL}" stroke-width="7"/>`;
+ if(k==='icare'){for(let i=0;i<10;i++){const wob=Math.sin(t*6+i*1.3)*(o.wind||1)*2.5;const a=(-172+i*18.5)*Math.PI/180;const x=Math.cos(a)*72+wob,y=-218+Math.sin(a)*70+wob*.4;const r=24-Math.abs(i-4.5)*1.2;
+   s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${P.hair}" stroke="${OL}" stroke-width="5"/><circle cx="${f1(x-L*6)}" cy="${f1(y-7)}" r="${f1(r*.35)}" fill="${P.hairH}"/>`}
+  s+=`<path d="M-58 -248 Q-30 -228 -6 -250 Q20 -230 50 -250" fill="none" stroke="${P.hair}" stroke-width="10"/>`}
+ if(k==='dedale'){for(const sd of[-1,1]){const w=Math.sin(t*2+sd)*2;s+=`<path d="M${sd*58} -250 Q${sd*(92+w)} -230 ${sd*78} -196 Q${sd*(92+w)} -178 ${sd*62} -168 Q${sd*70} -210 ${sd*58} -250Z" fill="#f3efe6" stroke="${OL}" stroke-width="5"/>`}
+  s+=`<path d="M-30 -272 Q0 -278 30 -272 M-22 -260 Q0 -264 22 -260" stroke="${P.sh}" stroke-width="3.5" fill="none"/>`}
+ if(k==='minos'){s+=`<path d="M-72 -246 Q-60 -300 0 -300 Q60 -300 72 -246 Q40 -268 0 -266 Q-40 -268 -72 -246Z" fill="#1c1410" stroke="${OL}" stroke-width="5"/>`;
+  // Minoan lily-and-feather crown (Prince of the Lilies fresco), not a medieval crown
+  s+=`<path d="M-58 -270 Q0 -292 58 -270 L54 -256 Q0 -276 -54 -256Z" fill="#e8b440" stroke="${OL}" stroke-width="5"/>`;
+  for(const [x,c] of [[-30,'#e8b440'],[0,'#e8b440'],[30,'#e8b440']])s+=`<path d="M${x} -280 Q${x-14} -310 ${x-6} -322 Q${x} -306 ${x} -300 Q${x} -306 ${x+6} -322 Q${x+14} -310 ${x} -280Z" fill="${c}" stroke="${OL}" stroke-width="4"/>`;
+  for(let i=0;i<3;i++){const sway=Math.sin(t*2.2+i)*4;s+=`<path d="M${6+i*10} -290 Q${30+i*22+sway} -360 ${70+i*20+sway} -${370-i*14}" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M${6+i*10} -290 Q${30+i*22+sway} -360 ${70+i*20+sway} -${370-i*14}" fill="none" stroke="${['#2bb0b0','#e05a8a','#3a7ad8'][i]}" stroke-width="7" stroke-linecap="round"/>`}}
+ s+=face(k,o,t,P)+'</g></g>';
+ return s}
+window.draw=function(o){const G=document.getElementById('G');document.getElementById('rimcol').setAttribute('flood-color',o.rim||'#7fb0ff');
+ const L=o.light||1;document.getElementById('rimoff').setAttribute('dx',-7*L);
+ G.innerHTML=`<g transform="${o.flip?'scale(-1,1)':''}">`+character(o,o.t||0)+'</g>'};
+</script></body></html>
