@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Mascottes</title>
+<style>
+@font-face{font-family:P;src:url(poppins700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:P;src:url(poppins800.woff2) format('woff2');font-weight:800}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:P,sans-serif;background:#eef4ea}
+#bg{position:absolute;inset:0}
+.row{position:absolute;left:30px;right:30px;height:540px;border-radius:40px;background:#fff;box-shadow:0 12px 36px rgba(20,40,70,.10)}
+.cell{position:absolute;top:150px;width:320px;height:330px;border-radius:28px}
+.lab{position:absolute;top:490px;width:320px;text-align:center;font-weight:700;font-size:28px;color:#5a6a80}
+.head{position:absolute;left:40px;top:28px;right:40px}
+.num{display:inline-block;width:56px;height:56px;border-radius:50%;color:#fff;font-weight:800;font-size:32px;text-align:center;line-height:58px;margin-right:16px;vertical-align:middle}
+.name{display:inline-block;vertical-align:middle;font-weight:800;font-size:44px;color:#14213d}
+.desc{font-weight:700;font-size:25px;color:#7a8aa0;margin-top:6px;margin-left:74px}
+h1{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-weight:800;font-size:58px;color:#14213d}
+h1 small{display:block;font-size:28px;color:#7a8aa0;font-weight:700;margin-top:4px}
+canvas{position:absolute;inset:0}
+</style></head><body>
+<div id="bg"></div>
+<h1>3 mascottes au choix<small>chacune : neutre · « attention, piège ! » · bravo</small></h1>
+<div id="rows"></div>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="three.min.js"></script>
+<script>
+THREE.ColorManagement.legacyMode=false;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setSize(1080,1920,false);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.8;R.setClearColor(0,0);R.autoClear=false;
+const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.42},o));
+const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o};
+const DARK=std(0x1b2230,{roughness:.3}),WHITE=std(0xffffff,{roughness:.25}),MOUTH=std(0x4a1520,{roughness:.6}),TONGUE=std(0xff7a8a);
+
+// ---- visage générique : yeux (blanc, pupille, reflet, paupière), sourcils, bouche
+function face(parent,{eyeR=.3,sep=.6,eyeY=.2,mouthY=-.3,mouthW=.32,skin}){
+ const f=new THREE.Group();parent.add(f);const eyes=[];
+ for(const s of[-1,1]){const g=new THREE.Group();g.position.set(s*sep/2,eyeY,0);f.add(g);
+  const w=add(g,new THREE.SphereGeometry(eyeR,32,24),WHITE);w.scale.z=.55;
+  const p=add(g,new THREE.SphereGeometry(eyeR*.5,24,16),DARK,0,0,eyeR*.36);p.scale.z=.45;
+  const h=add(p,new THREE.SphereGeometry(eyeR*.16,12,8),WHITE,eyeR*.17,eyeR*.17,eyeR*.2);
+  const lid=add(g,new THREE.SphereGeometry(eyeR*1.06,32,16,0,Math.PI*2,0,Math.PI/2),skin);lid.scale.z=.62;
+  const b=add(g,new THREE.BoxGeometry(eyeR*1.3,eyeR*.26,eyeR*.25),DARK,0,eyeR*1.4,eyeR*.15);
+  eyes.push({g,w,p,lid,b,s})}
+ const smile=add(f,new THREE.TorusGeometry(mouthW,mouthW*.16,10,32,Math.PI),MOUTH,0,mouthY+mouthW*.6,0.02);smile.rotation.z=Math.PI;
+ const big=new THREE.Group();f.add(big);big.position.set(0,mouthY+.02,0);
+ const bd=add(big,new THREE.CircleGeometry(mouthW*1.15,32,Math.PI,Math.PI),MOUTH);const tg=add(big,new THREE.CircleGeometry(mouthW*.55,24,Math.PI,Math.PI),TONGUE,0,-mouthW*.55,.005);
+ const oh=add(f,new THREE.SphereGeometry(mouthW*.55,24,16),MOUTH,0,mouthY-.02,0);oh.scale.set(.85,1.1,.3);
+ function set(e){for(const E of eyes){const sc=e==='surprise'?1.18:1;E.w.scale.set(sc,sc,.55*sc);
+   E.p.scale.setScalar(e==='surprise'?.75:1);E.p.scale.z=.45;E.p.position.y=e==='content'?eyeR*.12:0;E.p.position.z=eyeR*(e==='surprise'?.5:.36);
+   E.lid.rotation.x=e==='surprise'?-1.75:e==='content'?-.5:-1.05;
+   E.b.position.y=eyeR*(e==='surprise'?1.75:e==='content'?1.5:1.38);E.b.rotation.z=E.s*(e==='surprise'?-.18:e==='content'?-.1:.06)}
+  smile.visible=e==='neutre';big.visible=e==='content';oh.visible=e==='surprise'}
+ return {f,set}}
+
+// ---- 1. PILOU : petite voiture bleue (= « ma voiture » dans les vidéos)
+function pilou(){const g=new THREE.Group();const body=std(0x1f63e6,{roughness:.3,metalness:.05});
+ const s=new THREE.Shape();s.moveTo(-1.45,.42);s.lineTo(1.45,.42);s.quadraticCurveTo(1.72,.45,1.7,.9);s.quadraticCurveTo(1.66,1.18,1.05,1.22);s.lineTo(.6,1.26);
+ s.quadraticCurveTo(.25,1.98,-.35,1.98);s.quadraticCurveTo(-1.32,1.98,-1.46,1.25);s.lineTo(-1.56,.62);s.closePath();
+ const bg=new THREE.ExtrudeGeometry(s,{depth:1.5,bevelEnabled:true,bevelThickness:.22,bevelSize:.2,bevelSegments:5,curveSegments:16});bg.translate(0,0,-.75);add(g,bg,body);
+ const glass=std(0x1d2b3a,{roughness:.12,metalness:.3,side:THREE.DoubleSide});
+ const ws=new THREE.Shape();ws.moveTo(.5,1.32);ws.quadraticCurveTo(.2,1.9,-.35,1.92);ws.quadraticCurveTo(-1.2,1.9,-1.3,1.32);ws.closePath();
+ for(const z of[-.99,.99])add(g,new THREE.ShapeGeometry(ws),glass,0,0,z);
+ 
+ // disque « A » jeune conducteur
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.fillStyle='#e8402f';x.font='bold 92px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('A',64,70);
+ const disk=add(g,new THREE.CircleGeometry(.26,32),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:.5}),-.7,.78,1.0);
+ const wg=new THREE.CylinderGeometry(.46,.46,.42,28);wg.rotateX(Math.PI/2);const tyre=std(0x22262b,{roughness:.9}),hub=std(0xdfe4ea,{roughness:.3,metalness:.4});
+ for(const[px,pz]of[[1.0,-.82],[1.0,.82],[-.95,-.82],[-.95,.82]]){add(g,wg,tyre,px,.46,pz);const h=add(g,new THREE.CylinderGeometry(.2,.2,.44,20),hub,px,.46,pz);h.rotation.x=Math.PI/2}
+ add(g,new THREE.BoxGeometry(.12,.14,1.5),std(0x9aa3ad,{metalness:.5,roughness:.3}),1.86,.46,0);
+ const F=face(g,{eyeR:.27,sep:.88,eyeY:.08,mouthY:-.2,mouthW:.24,skin:body});F.f.position.set(1.9,.9,0);F.f.rotation.y=Math.PI/2;
+ return {g,set:F.set,cam:{pos:[6.2,2.4,3.3],look:[.3,.95,0],fov:33}}}
+
+// ---- 2. KONO : plot de chantier orange
+function kono(){const g=new THREE.Group();const org=std(0xff7a1a,{roughness:.38}),wht=std(0xf6f7f8,{roughness:.3});
+ const H=2.3,rb=.82,rt=.2,r=y=>rb-(rb-rt)*(y/H);
+ add(g,new THREE.CylinderGeometry(rt,rb,H,48),org,0,H/2+.16,0);add(g,new THREE.SphereGeometry(rt,24,12,0,Math.PI*2,0,Math.PI/2),org,0,H+.16,0);
+ for(const[y0,h]of[[.55,.26],[1.25,.22]]){const b=add(g,new THREE.CylinderGeometry(r(y0+h)+.012,r(y0)+.012,h,48,1,true),wht,0,y0+h/2+.16,0)}
+ const base=add(g,new THREE.BoxGeometry(2.0,.18,2.0),std(0x2b2f36,{roughness:.7}),0,.09,0);
+ const F=face(g,{eyeR:.2,sep:.4,eyeY:.05,mouthY:-.2,mouthW:.15,skin:org});const fy=1.05+.16;F.f.position.set(0,fy,r(1.05)+.13);F.f.rotation.x=-Math.atan((rb-rt)/H);
+ // bras
+ const arms=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*r(.95)*.95,.95+.16,0);g.add(p);
+  const a=add(p,new THREE.CapsuleGeometry(.08,.55,6,12),org,0,-.36,0);const hnd=add(p,new THREE.SphereGeometry(.15,20,14),wht,0,-.72,0);arms.push({p,s})}
+ function set(e){F.set(e);for(const A of arms){if(e==='neutre')A.p.rotation.set(0,0,A.s*.35);
+  else if(e==='surprise')A.p.rotation.set(-.6,0,A.s*2.55);
+  else A.p.rotation.set(0,0,A.s>0?2.7:.35)}}
+ return {g,set,cam:{pos:[1.6,2.2,6.6],look:[0,1.25,0],fov:32}}}
+
+// ---- 3. LUMO : petit feu tricolore (la couleur allumée = l'humeur)
+function lumo(){const g=new THREE.Group();const case_=std(0x2d3846,{roughness:.35});
+ const s=new THREE.Shape();const w=.72,h=1.75,rr=.32;s.moveTo(-w+rr,-h);s.lineTo(w-rr,-h);s.quadraticCurveTo(w,-h,w,-h+rr);s.lineTo(w,h-rr);s.quadraticCurveTo(w,h,w-rr,h);s.lineTo(-w+rr,h);s.quadraticCurveTo(-w,h,-w,h-rr);s.lineTo(-w,-h+rr);s.quadraticCurveTo(-w,-h,-w+rr,-h);
+ const bg=new THREE.ExtrudeGeometry(s,{depth:.7,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4});bg.translate(0,0,-.35);add(g,bg,case_,0,2.25,0);
+ add(g,new THREE.CylinderGeometry(.1,.1,.5,16),std(0x9aa3ad,{metalness:.5,roughness:.3}),-.32,.25,0);add(g,new THREE.CylinderGeometry(.1,.1,.5,16),std(0x9aa3ad,{metalness:.5,roughness:.3}),.32,.25,0);
+ for(const x of[-.32,.32])add(g,new THREE.BoxGeometry(.36,.14,.5),std(0x1b2230),x,.07,.08);
+ // visage en haut, sur une plaque claire
+ const plate=add(g,new THREE.BoxGeometry(1.2,.95,.06),std(0xf2efe6,{roughness:.5}),0,3.45,.46);
+ const F=face(g,{eyeR:.2,sep:.48,eyeY:.12,mouthY:-.2,mouthW:.14,skin:std(0xf2efe6,{roughness:.5})});F.f.position.set(0,3.42,.52);
+ const cols=[0xff3b30,0xffb000,0x2ee66b],L=[];
+ cols.forEach((c,i)=>{const y=2.55-i*.62;const vis=add(g,new THREE.CylinderGeometry(.3,.3,.34,24,1,true,-Math.PI/2,Math.PI),std(0x1b2230,{side:THREE.DoubleSide}),0,y+.08,.6);vis.rotation.x=Math.PI/2;vis.rotation.z=0;
+  const m=new THREE.MeshStandardMaterial({color:0x222,emissive:c,emissiveIntensity:0,roughness:.2});const lens=add(g,new THREE.CylinderGeometry(.24,.24,.06,32),m,0,y,.47);lens.rotation.x=Math.PI/2;L.push({m,c})});
+ const glow=new THREE.PointLight(0xffffff,0,3);g.add(glow);
+ const arms=[];for(const sd of[-1,1]){const p=new THREE.Group();p.position.set(sd*.85,2.3,0);g.add(p);add(p,new THREE.CapsuleGeometry(.08,.5,6,12),case_,0,-.33,0);add(p,new THREE.SphereGeometry(.14,20,14),std(0xf6f7f8),0,-.66,0);arms.push({p,sd})}
+ function set(e){F.set(e);const on=e==='neutre'?1:e==='surprise'?0:2;
+  L.forEach((l,i)=>{l.m.color.set(i===on?l.c:0x2a2a2a);l.m.emissiveIntensity=i===on?2.2:0});glow.color.set(cols[on]);glow.intensity=1.2;glow.position.set(0,2.55-on*.62,1.1);
+  for(const A of arms){if(e==='neutre')A.p.rotation.set(0,0,A.sd*.3);else if(e==='surprise')A.p.rotation.set(-.5,0,A.sd*2.5);else A.p.rotation.set(0,0,A.sd>0?2.6:.3)}}
+ return {g,set,cam:{pos:[1.9,3.0,8.6],look:[0,2.1,0],fov:33}}}
+
+// ---- mise en page
+const ROWS=[{mk:pilou,name:'Pilou',col:'#1f63e6',desc:'la petite voiture apprentie (disque « A »), héros des scènes'},
+ {mk:kono,name:'Kono',col:'#ff7a1a',desc:'le plot de chantier, malin et un peu gaffeur'},
+ {mk:lumo,name:'Lumo',col:'#2d3846',desc:'le feu tricolore : sa lumière change selon la réponse'}];
+const EX=['neutre','surprise','content'],EXL=['Neutre','Attention, piège !','Bravo !'],CELLBG=['#eef3fb','#fff1e3','#eaf8ee'];
+let html='';ROWS.forEach((r,i)=>{const top=250+i*560;html+=`<div class="row" style="top:${top}px"><div class="head"><span class="num" style="background:${r.col}">${i+1}</span><span class="name">${r.name}</span><div class="desc">${r.desc}</div></div>`;
+ EX.forEach((e,j)=>{html+=`<div class="cell" style="left:${20+j*333}px;background:${CELLBG[j]}"></div><div class="lab" style="left:${20+j*333}px">${EXL[j]}</div>`});html+='</div>'});
+document.getElementById('rows').innerHTML=html;
+const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(20,30,50,.45)');g.addColorStop(1,'rgba(20,30,50,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+R.clear();
+ROWS.forEach((r,i)=>EX.forEach((e,j)=>{
+ const scene=new THREE.Scene();const M=r.mk();scene.add(M.g);M.set(e);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(4.6,3.2),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;scene.add(sh);
+ scene.add(new THREE.HemisphereLight(0xeaf2ff,0xb8c4a8,.55));const k=new THREE.DirectionalLight(0xfff1dc,1.7);k.position.set(4,7,6);scene.add(k);const rim=new THREE.DirectionalLight(0xbcd4ff,1.0);rim.position.set(-5,4,-5);scene.add(rim);
+ const pm=new THREE.PMREMGenerator(R);const env=new THREE.Scene();env.background=new THREE.Color(0x8d97a3);scene.environment=pm.fromScene(env).texture;
+ const cam=new THREE.PerspectiveCamera(M.cam.fov,320/330,.1,100);cam.position.set(...M.cam.pos);cam.lookAt(...M.cam.look);
+ if(j===1){M.g.rotation.z=.05}if(j===2){M.g.position.y=.12}
+ const x=30+20+j*333,yTop=250+i*560+150;R.setViewport(x,1920-yTop-330,320,330);R.setScissor(x,1920-yTop-330,320,330);R.setScissorTest(true);R.render(scene,cam)}));
+window.READY=true;
+</script></body></html>

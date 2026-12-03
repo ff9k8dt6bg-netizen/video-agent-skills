@@ -28,7 +28,7 @@ Rythme : un changement visuel toutes les 3 à 6 s (nouvel angle, flèche, étiqu
 - Zones sûres : laisser libres environ 180 px en haut, 480 px en bas et 140 px à droite.
 - Caméra derrière ma voiture, en plongée : la droite de l'écran est la droite du conducteur.
 
-## Son (à venir)
-- Voix off ElevenLabs, avec horodatage des mots pour caler sous-titres et animations.
+## Son
+- Voix off ElevenLabs : **Corentin** (`IHngRooVccHyPqB4uQkG`), modèle `eleven_multilingual_v2`, réglages stabilité 0,45, similarité 0,8, style 0,35. Horodatage des mots pour caler sous-titres et animations.
 - Petits effets sonores sur les moments clés (apparition d'étiquette, « ding » de bonne réponse, clignotant, freinage).
 - Musique douce en fond, sous la voix.
