@@ -1,0 +1,9 @@
+[
+ {"id":"hook","text":"Ce carrefour piège des milliers de candidats au code. Et toi, tu vas tomber dedans ?"},
+ {"id":"question","text":"Pas de panneau, pas de feu. Une voiture arrive sur ta droite. Tu passes… ou tu t'arrêtes ? Tu as trois secondes."},
+ {"id":"answer","text":"Tu t'arrêtes ! Quand rien n'indique qui est prioritaire, tu laisses passer le véhicule qui vient de ta droite. C'est la priorité à droite."},
+ {"id":"piege1","text":"Premier piège : la petite route à ta droite. Elle a l'air moins importante… mais sans panneau, elle est prioritaire quand même !"},
+ {"id":"piege2","text":"Deuxième piège : cette voiture sort d'un chemin de terre. Là, c'est l'inverse : elle doit te céder le passage, même si elle est à ta droite. Pareil pour une sortie de parking ou de garage."},
+ {"id":"panneau","text":"Et ce panneau, un triangle avec une croix ? Il t'annonce une intersection où la priorité à droite s'applique."},
+ {"id":"recap","text":"À retenir : pas de panneau, pas de feu ? Celui qui vient de ta droite passe avant toi. Sauf s'il sort d'un chemin de terre ou d'un parking. Abonne-toi, et le code ne te piégera plus !"}
+]
