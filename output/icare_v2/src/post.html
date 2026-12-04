@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(P800.woff2);font-weight:800}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;filter:url(#grade);image-rendering:auto}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}
+#gr{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay}
+#cap{position:absolute;left:40px;right:40px;top:1370px;text-align:center;font:800 72px/1.15 P;color:#fff;-webkit-text-stroke:9px #120c08;paint-order:stroke fill;text-shadow:0 5px 0 rgba(0,0,0,.5),0 0 26px rgba(0,0,0,.4);letter-spacing:-.5px}
+#cap span{display:inline-block;margin:0 9px}#cap .k{color:#ffd23c}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="grade" color-interpolation-filters="sRGB">
+<feComponentTransfer><feFuncR type="table" tableValues="0 .22 .48 .73 .89 .94"/><feFuncG type="table" tableValues="0 .22 .48 .73 .89 .94"/><feFuncB type="table" tableValues="0 .22 .48 .73 .89 .94"/></feComponentTransfer>
+<feColorMatrix type="saturate" values="1.12"/></filter></svg>
+<img id="bg"><div id="vig"></div><canvas id="gr" width="540" height="960"></canvas><div id="cap"></div>
+<script>
+let words=[],CH=null;window.setWords=w=>{words=w;CH=null};
+function chunks(){const out=[];let cur=[];for(const w of words){if(w.w===':')continue;cur.push(w);if(cur.length>=3||/[,.:…!?]$/.test(w.w)){out.push(cur);cur=[]}}if(cur.length)out.push(cur);return out}
+const cap=document.getElementById('cap'),g=document.getElementById('gr').getContext('2d');
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+window.frame=async function(src,t,fi){const img=document.getElementById('bg');await new Promise(r=>{img.onload=r;img.onerror=r;img.src=src});
+ const im=g.createImageData(540,960),r=rng(fi*7919+1);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);
+ if(!CH)CH=chunks();let cur=null,st=0;for(let i=0;i<CH.length;i++){const c=CH[i],s=c[0].s-.04,e=Math.min(CH[i+1]?CH[i+1][0].s-.04:999,c[c.length-1].e+.35);if(t>=s&&t<e){cur=c;st=s}}
+ if(!cur){cap.innerHTML='';return}const k=Math.min(1,(t-st)/.12),eo=1-Math.pow(1-k,3);cap.style.transform=`scale(${(.86+.14*eo).toFixed(3)})`;cap.style.opacity=eo;
+ cap.innerHTML=cur.map(w=>`<span class="${w.k?'k':''}">${w.w}</span>`).join('')}
+</script></body></html>

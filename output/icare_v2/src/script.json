@@ -1,0 +1,608 @@
+{
+ "segments": [
+  {
+   "id": "s1",
+   "say": "Ce garçon va tomber du ciel.",
+   "tokens": [
+    [
+     "Ce",
+     1
+    ],
+    [
+     "garçon",
+     1
+    ],
+    [
+     "va",
+     1
+    ],
+    [
+     "tomber",
+     1,
+     "k"
+    ],
+    [
+     "du",
+     1
+    ],
+    [
+     "ciel…",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.24
+  },
+  {
+   "id": "s2",
+   "say": "À cause d'une invention de son père.",
+   "tokens": [
+    [
+     "à",
+     1
+    ],
+    [
+     "cause",
+     1
+    ],
+    [
+     "d'une",
+     1
+    ],
+    [
+     "invention",
+     1,
+     "k"
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "son",
+     1
+    ],
+    [
+     "père.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.42
+  },
+  {
+   "id": "s3",
+   "say": "En Crète, Dédale est le plus grand inventeur du royaume.",
+   "tokens": [
+    [
+     "En",
+     1
+    ],
+    [
+     "Crète,",
+     1,
+     "k"
+    ],
+    [
+     "Dédale",
+     1,
+     "k"
+    ],
+    [
+     "est",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "plus",
+     1
+    ],
+    [
+     "grand",
+     1
+    ],
+    [
+     "inventeur",
+     1,
+     "k"
+    ],
+    [
+     "du",
+     1
+    ],
+    [
+     "royaume.",
+     1
+    ]
+   ],
+   "gap": 0.28
+  },
+  {
+   "id": "s4",
+   "say": "Pour le roi Minos, il a construit le Labyrinthe.",
+   "tokens": [
+    [
+     "Pour",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "roi",
+     1
+    ],
+    [
+     "Minos,",
+     1,
+     "k"
+    ],
+    [
+     "il",
+     1
+    ],
+    [
+     "a",
+     1
+    ],
+    [
+     "construit",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "Labyrinthe.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.32
+  },
+  {
+   "id": "s5",
+   "say": "Mais Minos refuse de le laisser partir.",
+   "tokens": [
+    [
+     "Mais",
+     1
+    ],
+    [
+     "Minos",
+     1
+    ],
+    [
+     "refuse",
+     1,
+     "k"
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "laisser",
+     1
+    ],
+    [
+     "partir",
+     1
+    ],
+    [
+     ":",
+     0
+    ]
+   ],
+   "gap": 0.14
+  },
+  {
+   "id": "s6",
+   "say": "Il l'enferme dans une tour, avec son fils, Icare.",
+   "tokens": [
+    [
+     "il",
+     1
+    ],
+    [
+     "l'enferme",
+     1
+    ],
+    [
+     "dans",
+     1
+    ],
+    [
+     "une",
+     1
+    ],
+    [
+     "tour,",
+     1,
+     "k"
+    ],
+    [
+     "avec",
+     1
+    ],
+    [
+     "son",
+     1
+    ],
+    [
+     "fils",
+     1
+    ],
+    [
+     "Icare.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.39
+  },
+  {
+   "id": "s7",
+   "say": "Alors Dédale fabrique des ailes, avec des plumes, et de la cire.",
+   "tokens": [
+    [
+     "Alors",
+     1
+    ],
+    [
+     "Dédale",
+     1
+    ],
+    [
+     "fabrique",
+     1
+    ],
+    [
+     "des",
+     1
+    ],
+    [
+     "ailes,",
+     1,
+     "k"
+    ],
+    [
+     "avec",
+     1
+    ],
+    [
+     "des",
+     1
+    ],
+    [
+     "plumes",
+     1,
+     "k"
+    ],
+    [
+     "et",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "la",
+     1
+    ],
+    [
+     "cire.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.35
+  },
+  {
+   "id": "s8",
+   "say": "Il prévient Icare. Ne vole pas trop près du soleil.",
+   "tokens": [
+    [
+     "Il",
+     1
+    ],
+    [
+     "prévient",
+     1
+    ],
+    [
+     "Icare",
+     1
+    ],
+    [
+     ":",
+     0
+    ],
+    [
+     "ne",
+     1
+    ],
+    [
+     "vole",
+     1
+    ],
+    [
+     "pas",
+     1
+    ],
+    [
+     "trop",
+     1
+    ],
+    [
+     "près",
+     1
+    ],
+    [
+     "du",
+     1
+    ],
+    [
+     "soleil.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.39
+  },
+  {
+   "id": "s9",
+   "say": "Ils s'envolent au dessus de la mer Égée.",
+   "tokens": [
+    [
+     "Ils",
+     1
+    ],
+    [
+     "s'envolent",
+     1,
+     "k"
+    ],
+    [
+     "au-dessus",
+     2
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "la",
+     1
+    ],
+    [
+     "mer",
+     1
+    ],
+    [
+     "Égée.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.32
+  },
+  {
+   "id": "s10",
+   "say": "Mais Icare, ivre de liberté, monte, encore, et encore.",
+   "tokens": [
+    [
+     "Mais",
+     1
+    ],
+    [
+     "Icare,",
+     1
+    ],
+    [
+     "ivre",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "liberté,",
+     1,
+     "k"
+    ],
+    [
+     "monte,",
+     1
+    ],
+    [
+     "encore",
+     1,
+     "k"
+    ],
+    [
+     "et",
+     1
+    ],
+    [
+     "encore.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.35
+  },
+  {
+   "id": "s11",
+   "say": "La cire fond.",
+   "tokens": [
+    [
+     "La",
+     1
+    ],
+    [
+     "cire",
+     1
+    ],
+    [
+     "fond.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.21
+  },
+  {
+   "id": "s12",
+   "say": "Les plumes s'envolent.",
+   "tokens": [
+    [
+     "Les",
+     1
+    ],
+    [
+     "plumes",
+     1,
+     "k"
+    ],
+    [
+     "s'envolent.",
+     1
+    ]
+   ],
+   "gap": 0.32
+  },
+  {
+   "id": "s13",
+   "say": "Et Icare tombe dans la mer,",
+   "tokens": [
+    [
+     "Et",
+     1
+    ],
+    [
+     "Icare",
+     1
+    ],
+    [
+     "tombe",
+     1,
+     "k"
+    ],
+    [
+     "dans",
+     1
+    ],
+    [
+     "la",
+     1
+    ],
+    [
+     "mer,",
+     1
+    ]
+   ],
+   "gap": 0.1
+  },
+  {
+   "id": "s14",
+   "say": "qui porte aujourd'hui son nom. La mer Icarienne.",
+   "tokens": [
+    [
+     "qui",
+     1
+    ],
+    [
+     "porte",
+     1
+    ],
+    [
+     "aujourd'hui",
+     1
+    ],
+    [
+     "son",
+     1
+    ],
+    [
+     "nom",
+     1
+    ],
+    [
+     ":",
+     0
+    ],
+    [
+     "la",
+     1
+    ],
+    [
+     "mer",
+     1
+    ],
+    [
+     "Icarienne.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.49
+  },
+  {
+   "id": "s15",
+   "say": "Dis-moi en commentaire, quel mythe tu veux voir ensuite.",
+   "tokens": [
+    [
+     "Dis-moi",
+     1
+    ],
+    [
+     "en",
+     1
+    ],
+    [
+     "commentaire",
+     1,
+     "k"
+    ],
+    [
+     "quel",
+     1
+    ],
+    [
+     "mythe",
+     1,
+     "k"
+    ],
+    [
+     "tu",
+     1
+    ],
+    [
+     "veux",
+     1
+    ],
+    [
+     "voir",
+     1
+    ],
+    [
+     "ensuite.",
+     1
+    ]
+   ],
+   "gap": 0.0
+  }
+ ]
+}

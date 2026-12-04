@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Lego</title>
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1030}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="three.min.js"></script>
+<script src="story.js"></script>
+<script>
+// Style 1 — Lego : tout en briques 3D en plastique brillant, plaque de sol à tenons, couleurs vives.
+const {cl,io,eo,lerp}=EASE;THREE.ColorManagement.legacyMode=false;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.setSize(1080,1920,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1030);scene.fog=new THREE.Fog(0x0b1030,13,34);
+const cam=new THREE.PerspectiveCamera(38,1080/1920,.05,200);
+
+// ---- environnement de reflets (boîte à lumière) pour le plastique brillant
+{const env=new THREE.Scene();env.background=new THREE.Color(0x202a48);
+ const pm=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});
+ for(const [x,y,z,w,h,rx,ry] of [[0,8,0,10,10,Math.PI/2,0],[9,3,3,6,4,0,-Math.PI/2],[-9,4,-2,5,3,0,Math.PI/2],[0,3,-9,8,2,0,0]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),pm);p.position.set(x,y,z);p.rotation.set(rx,ry,0);env.add(p)}
+ const pmrem=new THREE.PMREMGenerator(R);scene.environment=pmrem.fromScene(env,.04).texture;}
+
+const COL={white:0xf2f3f2,lgrey:0x8a9094,dgrey:0x50575c,blue:0x1e5aa8,yellow:0xf2cd37,red:0xc91a09,green:0x237841,trans:0xff8a00,black:0x1b2a34,bley:0x5a93db};
+const MAT={};function M(c){if(!MAT[c])MAT[c]=new THREE.MeshPhysicalMaterial({color:c,roughness:.24,metalness:0,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.45});return MAT[c]}
+const P=.25, BH=.3, SR=.075, SH=.055;            // pas d'un tenon, hauteur de brique, rayon/hauteur du tenon
+const studGeo=new THREE.CylinderGeometry(SR,SR,SH,16);
+const STUDS={};function stud(c,x,y,z,axis){(STUDS[c+(axis||'y')]=STUDS[c+(axis||'y')]||{c,axis:axis||'y',p:[]}).p.push([x,y,z])}
+function buildStuds(){for(const k in STUDS){const s=STUDS[k];const im=new THREE.InstancedMesh(studGeo,M(s.c),s.p.length);const o=new THREE.Object3D();
+  s.p.forEach((p,i)=>{o.position.set(...p);o.rotation.set(s.axis==='z'?Math.PI/2:0,0,0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=im.receiveShadow=true;scene.add(im)}}
+function brick(c,x,y,z,nx,nz,nh=1,studs=true,parent=scene){ // brique nx×nz tenons, posée en y (bas)
+ const m=new THREE.Mesh(new THREE.BoxGeometry(nx*P-.006,nh*BH-.006,nz*P-.006),M(c));m.position.set(x,y+nh*BH/2,z);m.castShadow=m.receiveShadow=true;parent.add(m);
+ if(studs&&parent===scene)for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)stud(c,x+(i-(nx-1)/2)*P,y+nh*BH+SH/2,z+(j-(nz-1)/2)*P);return m}
+
+// ---- plaque de base lunaire (gris clair) avec tenons
+const GX0=-9,GX1=6,GZ0=-7,GZ1=4;
+{const g=new THREE.Mesh(new THREE.BoxGeometry(GX1-GX0,.12,GZ1-GZ0),M(COL.lgrey));g.position.set((GX0+GX1)/2,-.06,(GZ0+GZ1)/2);g.receiveShadow=true;scene.add(g);
+ for(let x=GX0+P/2;x<GX1;x+=P)for(let z=GZ0+P/2;z<GZ1;z+=P)stud(COL.lgrey,x,SH/2,z);}
+// cratères : anneaux de briques, fonds en plaques gris foncé
+function crater(cx,cz,r){const n=Math.round(r*2*Math.PI/P);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const x=Math.round((cx+Math.cos(a)*r)/P)*P+P/2,z=Math.round((cz+Math.sin(a)*r)/P)*P+P/2;brick(i%3?COL.lgrey:COL.dgrey,x,0,z,1,1,1)}
+ const f=new THREE.Mesh(new THREE.CylinderGeometry(r-.15,r-.15,.03,32),M(COL.dgrey));f.position.set(cx,.02,cz);f.receiveShadow=true;scene.add(f)}
+crater(-4.2,-2.6,1.1);crater(2.6,-3.6,1.5);crater(-1.6,2.4,.7);crater(3.2,1.6,.6);crater(-6.5,-5,1.8);
+for(const [x,z,h,c] of [[-5.6,-.8,2,COL.dgrey],[1.9,-1.4,1,COL.dgrey],[4.4,-.6,3,COL.lgrey],[-3.0,1.4,1,COL.dgrey],[4.9,-2.4,2,COL.dgrey]])for(let k=0;k<h;k++)brick(c,x+(k%2)*P*.5,k*BH,z,2-(k%2),2,1);
+
+// ---- Terre en mosaïque de briques 1×1 (tenons vers la caméra), étoiles
+{const g=new THREE.Group(),R0=9,cs=.5;const geo=new THREE.BoxGeometry(cs-.02,cs-.02,.3);const sg=new THREE.CylinderGeometry(.15,.15,.1,12);
+ const nmat=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.25,clearcoat:1,clearcoatRoughness:.1,fog:false,envMapIntensity:.8});
+ const mats={blue:nmat(0x1e5aa8),bley:nmat(0x3f86d8),green:nmat(0x237841),lime:nmat(0x7dbf3c),white:nmat(0xf2f3f2)};
+ const land=(x,y)=>Math.sin(x*.55+1)*Math.cos(y*.5)+Math.sin(x*.21-y*.33)*.8+Math.cos(x*.9+y*.4)*.35;
+ for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){if(i*i+j*j>R0*R0)continue;let k=land(i,j)>.75?'green':'blue';if(k==='green'&&land(i,j)>1.25)k='lime';if(k==='blue'&&(i+j)%5===0)k='bley';if(Math.abs(j)>=R0-1||(Math.abs(j)>=R0-2&&(i%3===0)))k='white';
+  const m=new THREE.Mesh(geo,mats[k]);m.position.set(i*cs,j*cs,0);g.add(m);const s=new THREE.Mesh(sg,mats[k]);s.rotation.x=Math.PI/2;s.position.set(i*cs,j*cs,.2);g.add(s)}
+ g.scale.setScalar(.5);scene.add(g);window.EARTH=g;
+ const sp=new Float32Array(900*3);let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ for(let i=0;i<900;i++){const th=r()*Math.PI*2,ph=r()*Math.PI*.45,d=80;sp[i*3]=Math.cos(th)*Math.cos(ph)*d;sp[i*3+1]=Math.sin(ph)*d+4;sp[i*3+2]=-Math.abs(Math.sin(th))*d-10}
+ const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(sp,3));scene.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xffffff,size:.22,fog:false})));}
+
+// ---- lumières
+const sun=new THREE.DirectionalLight(0xfff4e0,1.5);sun.position.set(5,9,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x9fb6ff,0x2a2a36,.35));
+const rim=new THREE.DirectionalLight(0x7fa8ff,1.2);rim.position.set(-6,4,-6);scene.add(rim);
+buildStuds();
+
+// ---- astronaute en briques (pièces repositionnées à chaque image)
+const AST=new THREE.Group();scene.add(AST);
+function seg(c,w,d){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(1,w,d),M(c));m.castShadow=m.receiveShadow=true;g.add(m);g.userData.m=m;AST.add(g);return g}
+function place(g,a,b,z){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);g.position.set((a.x+b.x)/2,(a.y+b.y)/2,z);g.rotation.set(0,0,Math.atan2(dy,dx));g.userData.m.scale.x=L}
+function mk(geo,c,parent=AST){const m=new THREE.Mesh(geo,M(c));m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+const PART={
+ thighL:seg(COL.white,.2,.2),shinL:seg(COL.white,.2,.2),thighR:seg(COL.white,.2,.2),shinR:seg(COL.white,.2,.2),
+ bootL:mk(new THREE.BoxGeometry(.34,.14,.24),COL.dgrey),bootR:mk(new THREE.BoxGeometry(.34,.14,.24),COL.dgrey),
+ upB:seg(COL.white,.17,.17),loB:seg(COL.white,.17,.17),upF:seg(COL.white,.17,.17),loF:seg(COL.white,.17,.17),
+ gloveB:mk(new THREE.BoxGeometry(.17,.17,.17),COL.dgrey),gloveF:mk(new THREE.BoxGeometry(.17,.17,.17),COL.dgrey)};
+const TORSO=new THREE.Group();AST.add(TORSO);
+for(let k=0;k<3;k++)mk(new THREE.BoxGeometry(.5-.006,.27-.006,.44),COL.white,TORSO).position.set(0,k*.27+.135,0);
+mk(new THREE.BoxGeometry(.03,.24,.3),COL.blue,TORSO).position.set(.265,.5,0);
+for(const [y,z,c] of [[.46,-.07,COL.red],[.46,.07,COL.yellow]]){const b=mk(new THREE.CylinderGeometry(.04,.04,.03,12),c,TORSO);b.rotation.z=Math.PI/2;b.position.set(.29,y,z)}
+const pk=mk(new THREE.BoxGeometry(.26,.66,.42),COL.lgrey,TORSO);pk.position.set(-.39,.42,0);
+for(const z of [-.1,.1]){const s=mk(new THREE.CylinderGeometry(SR,SR,SH,16),COL.lgrey,TORSO);s.position.set(-.39,.78,z)}
+const flagPatch=mk(new THREE.BoxGeometry(.18,.12,.02),COL.blue,TORSO);flagPatch.position.set(.05,.62,.225);
+const HEAD=new THREE.Group();AST.add(HEAD);
+mk(new THREE.CylinderGeometry(.36,.36,.62,32),COL.white,HEAD).position.y=.31;
+mk(new THREE.CylinderGeometry(.14,.14,.09,20),COL.white,HEAD).position.y=.665;
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.06,.3,.46),new THREE.MeshPhysicalMaterial({color:COL.trans,roughness:.04,metalness:.2,clearcoat:1,transparent:true,opacity:.88,envMapIntensity:1.4}));visor.position.set(.35,.34,0);HEAD.add(visor);
+// mât (barre grise) + drapeau en tuiles
+const pole=mk(new THREE.CylinderGeometry(.035,.035,1,12),COL.lgrey,scene);
+const rolled=mk(new THREE.CylinderGeometry(.08,.08,.7,16),COL.blue,scene);
+const FC=9,FR=5,cw=.128,rh=.125,FLAG=[];
+const starCells=new Set(['4,2','3,2','5,2','4,1','4,3']);
+for(let i=0;i<FC;i++)for(let j=0;j<FR;j++){const c=i===0?COL.yellow:(starCells.has(i+','+j)?COL.white:COL.blue);const t=mk(new THREE.BoxGeometry(cw-.008,rh-.008,.05),c,scene);const s=mk(new THREE.CylinderGeometry(.04,.04,.03,12),c,scene);s.rotation.x=Math.PI/2;FLAG.push({t,s,i,j})}
+// poussière : plots ronds 1×1
+const DUST=[];{let s=3;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+ for(let i=0;i<16;i++){const m=mk(new THREE.CylinderGeometry(.1,.1,.08,16),i%3?COL.lgrey:COL.dgrey,scene);DUST.push({m,vx:(r()-.5)*2.6,vy:1.4+r()*1.8,vz:(r()-.5)*1.6,spin:r()*8})}}
+// empreintes : tuiles gris foncé
+const PRINTS=[];for(let i=0;i<12;i++){const m=mk(new THREE.BoxGeometry(.3,.02,.18),COL.dgrey,scene);m.visible=false;PRINTS.push(m)}
+
+const W=p=>toWorld(p);
+window.renderAt=function(t){
+ const r=rig2d(t),S=r.S;
+ const hL=W(r.hipL),hR=W(r.hipR),kL=W(r.kneeL),kR=W(r.kneeR),fL=W(r.footL),fR=W(r.footR);
+ place(PART.thighL,hL,kL,-.12);place(PART.shinL,kL,fL,-.12);place(PART.thighR,hR,kR,.12);place(PART.shinR,kR,fR,.12);
+ PART.bootL.position.set(fL.x+.06,fL.y+.02,-.12);PART.bootR.position.set(fR.x+.06,fR.y+.02,.12);
+ const pel=W(r.pelvis),nk=W(r.neck),hd=W(r.head);
+ TORSO.position.set(pel.x,pel.y,0);TORSO.scale.y=(nk.y-pel.y)/.81;
+ HEAD.position.set(hd.x,nk.y+.02,0);HEAD.rotation.z=S.salute*.06-S.raise*.05;
+ const sb=W(r.shB),eb=W(r.elbB),hb=W(r.handB),sf=W(r.shF),ef=W(r.elbF),hf=W(r.handF);
+ place(PART.upB,sb,eb,-.3);place(PART.loB,eb,hb,-.3);PART.gloveB.position.set(hb.x,hb.y,-.3);
+ place(PART.upF,sf,ef,.3);place(PART.loF,ef,hf,.3);PART.gloveF.position.set(hf.x,hf.y,.3);
+ // mât + drapeau
+ const pb=W(r.pb),pt=W(r.pt);pole.position.set((pb.x+pt.x)/2,(pb.y+pt.y)/2,.3);pole.scale.y=Math.hypot(pt.x-pb.x,pt.y-pb.y);pole.rotation.z=-r.ang;
+ rolled.visible=r.rolled;if(r.rolled){const m={x:pt.x*.72+pb.x*.28,y:pt.y*.72+pb.y*.28};rolled.position.set(m.x,m.y,.3);rolled.rotation.z=-r.ang}
+ const fwW=r.fw/230*FC*cw;
+ for(const f of FLAG){const x0=f.i*cw;const vis=!r.rolled&&x0<fwW;f.t.visible=f.s.visible=vis;if(!vis)continue;
+  const u=(x0+cw/2)/(FC*cw),k=cl((fwW-x0)/cw),z=.3+Math.sin(u*5-S.wave*7)*.07*u,y=pt.y-.04-(f.j+.5)*rh+Math.sin(u*4-S.wave*7)*.03*u;
+  f.t.position.set(pt.x+x0+cw*k/2,y,z);f.t.scale.set(k,1,1);f.t.rotation.y=0;f.s.position.set(pt.x+x0+cw*k/2,y,z+.04);f.s.scale.set(k,1,k)}
+ // poussière
+ for(const d of DUST){const tt=S.dust;d.m.visible=tt>=0&&tt<1.8;if(!d.m.visible)continue;const g=1.9;const y=Math.max(.04,.05+d.vy*tt-g*tt*tt);
+  d.m.position.set(pb.x+d.vx*tt,y,.3+d.vz*tt);d.m.rotation.set(d.spin*tt,0,d.spin*tt*.7);const sc=tt<1.2?1:cl(1-(tt-1.2)/.6);d.m.scale.setScalar(Math.max(.001,sc))}
+ // empreintes
+ PRINTS.forEach((m,i)=>{const fx=r.steps[i];m.visible=fx!==undefined;if(m.visible)m.position.set((fx-430)/240+.06,.06,i%2?-.12:.12)});
+ // caméra : travelling lent, de trois-quarts face, qui suit puis se rapproche
+ const ax=(r.ax-430)/240,u=io(S.cam);
+ const tx=lerp(lerp(-1.2,ax,.6),.6,io((t-2)/3)), ty=lerp(1.6,1.75,u);
+ cam.position.set(tx+lerp(3.4,2.0,u),lerp(1.9,1.55,u),lerp(7.6,5.6,u));cam.lookAt(tx,ty,0);
+ cam.updateMatrixWorld();EARTH.position.copy(cam.localToWorld(new THREE.Vector3(-1.4+t*.05,5.0,-26)));EARTH.quaternion.copy(cam.quaternion);EARTH.rotateZ(t*.03);
+ R.render(scene,cam);
+};
+window.renderAt(0);window.READY=true;
+</script></body></html>

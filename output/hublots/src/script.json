@@ -1,0 +1,519 @@
+{
+ "segments": [
+  {
+   "id": "s1",
+   "say": "En mille neuf cent cinquante-quatre, deux avions de ligne tout neufs, se désintègrent en plein ciel.",
+   "tokens": [
+    [
+     "En",
+     1
+    ],
+    [
+     "1954,",
+     4,
+     "k"
+    ],
+    [
+     "deux",
+     1
+    ],
+    [
+     "avions",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "ligne",
+     1
+    ],
+    [
+     "tout",
+     1
+    ],
+    [
+     "neufs",
+     1
+    ],
+    [
+     "se",
+     1
+    ],
+    [
+     "désintègrent",
+     1,
+     "k"
+    ],
+    [
+     "en",
+     1
+    ],
+    [
+     "plein",
+     1
+    ],
+    [
+     "ciel.",
+     1
+    ]
+   ],
+   "gap": 0.55
+  },
+  {
+   "id": "s2a",
+   "say": "C'est le Comète, le premier avion de ligne à réaction.",
+   "tokens": [
+    [
+     "C'est",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "Comet,",
+     1,
+     "k"
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "premier",
+     1
+    ],
+    [
+     "avion",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "ligne",
+     1
+    ],
+    [
+     "à",
+     1,
+     "k"
+    ],
+    [
+     "réaction.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.35
+  },
+  {
+   "id": "s2b",
+   "say": "Et il a dézublots carrés.",
+   "tokens": [
+    [
+     "Et",
+     1
+    ],
+    [
+     "il",
+     1
+    ],
+    [
+     "a",
+     1
+    ],
+    [
+     "des",
+     0
+    ],
+    [
+     "hublots",
+     1
+    ],
+    [
+     "carrés.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.6
+  },
+  {
+   "id": "s3",
+   "say": "À chaque vol, la cabine se gonfle, et se dégonfle, comme un ballon.",
+   "tokens": [
+    [
+     "À",
+     1
+    ],
+    [
+     "chaque",
+     1
+    ],
+    [
+     "vol,",
+     1
+    ],
+    [
+     "la",
+     1
+    ],
+    [
+     "cabine",
+     1
+    ],
+    [
+     "se",
+     1
+    ],
+    [
+     "gonfle",
+     1,
+     "k"
+    ],
+    [
+     "et",
+     1
+    ],
+    [
+     "se",
+     1
+    ],
+    [
+     "dégonfle,",
+     1,
+     "k"
+    ],
+    [
+     "comme",
+     1
+    ],
+    [
+     "un",
+     1
+    ],
+    [
+     "ballon.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.55
+  },
+  {
+   "id": "s4",
+   "say": "Et cette pression se concentre dans les coins des carrés.",
+   "tokens": [
+    [
+     "Et",
+     1
+    ],
+    [
+     "cette",
+     1
+    ],
+    [
+     "pression",
+     1,
+     "k"
+    ],
+    [
+     "se",
+     1
+    ],
+    [
+     "concentre",
+     1
+    ],
+    [
+     "dans",
+     1
+    ],
+    [
+     "les",
+     1
+    ],
+    [
+     "coins",
+     1,
+     "k"
+    ],
+    [
+     "des",
+     1
+    ],
+    [
+     "carrés.",
+     1
+    ]
+   ],
+   "gap": 0.6
+  },
+  {
+   "id": "s5a",
+   "say": "Vol après vol, le métal se fatigue.",
+   "tokens": [
+    [
+     "Vol",
+     1
+    ],
+    [
+     "après",
+     1
+    ],
+    [
+     "vol,",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "métal",
+     1
+    ],
+    [
+     "se",
+     1
+    ],
+    [
+     "fatigue,",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.35
+  },
+  {
+   "id": "s5b",
+   "say": "Une fissure apparaît.",
+   "tokens": [
+    [
+     "une",
+     1
+    ],
+    [
+     "fissure",
+     1,
+     "k"
+    ],
+    [
+     "apparaît…",
+     1
+    ]
+   ],
+   "gap": 0.75
+  },
+  {
+   "id": "s5c",
+   "say": "Et le fuselage cède.",
+   "tokens": [
+    [
+     "et",
+     1
+    ],
+    [
+     "le",
+     1
+    ],
+    [
+     "fuselage",
+     1
+    ],
+    [
+     "cède.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.7
+  },
+  {
+   "id": "s6",
+   "say": "Les ingénieurs plongent un Comète dans une cuve d'eau, et simulent des milliers de vols.",
+   "tokens": [
+    [
+     "Les",
+     1
+    ],
+    [
+     "ingénieurs",
+     1
+    ],
+    [
+     "plongent",
+     1
+    ],
+    [
+     "un",
+     1
+    ],
+    [
+     "Comet",
+     1
+    ],
+    [
+     "dans",
+     1
+    ],
+    [
+     "une",
+     1
+    ],
+    [
+     "cuve",
+     1,
+     "k"
+    ],
+    [
+     "d'eau",
+     1,
+     "k"
+    ],
+    [
+     "et",
+     1
+    ],
+    [
+     "simulent",
+     1
+    ],
+    [
+     "des",
+     1
+    ],
+    [
+     "milliers",
+     1,
+     "k"
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "vols.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.7
+  },
+  {
+   "id": "s7a",
+   "say": "Verdict.",
+   "tokens": [
+    [
+     "Verdict :",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.45
+  },
+  {
+   "id": "s7b",
+   "say": "Les fissures partent des angles.",
+   "tokens": [
+    [
+     "les",
+     1
+    ],
+    [
+     "fissures",
+     1
+    ],
+    [
+     "partent",
+     1
+    ],
+    [
+     "des",
+     1
+    ],
+    [
+     "angles.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.7
+  },
+  {
+   "id": "s8a",
+   "say": "Depuis, tous lézublots sont arrondis.",
+   "tokens": [
+    [
+     "Depuis,",
+     1
+    ],
+    [
+     "tous",
+     1
+    ],
+    [
+     "les",
+     0
+    ],
+    [
+     "hublots",
+     1
+    ],
+    [
+     "sont",
+     1
+    ],
+    [
+     "arrondis :",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.45
+  },
+  {
+   "id": "s8b",
+   "say": "Pas de coin, pas de point faible.",
+   "tokens": [
+    [
+     "pas",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "coin,",
+     1,
+     "k"
+    ],
+    [
+     "pas",
+     1
+    ],
+    [
+     "de",
+     1
+    ],
+    [
+     "point",
+     1,
+     "k"
+    ],
+    [
+     "faible.",
+     1,
+     "k"
+    ]
+   ],
+   "gap": 0.0
+  }
+ ]
+}
