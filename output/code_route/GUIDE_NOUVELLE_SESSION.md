@@ -22,7 +22,7 @@ Ce document contient tout ce qu'une nouvelle session Claude Code doit savoir pou
 Dépôt `ff9k8dt6bg-netizen/video-agent-skills`, branche de travail `claude/fervent-mccarthy-3dchtb`.
 
 ```
-panneaux/                       SVG officiels des panneaux (AB1, AB2) + SOURCES.md (origine et licence)
+panneaux/                       SVG officiels des panneaux (AB1, AB2, AB3a, AB25) + SOURCES.md (origine et licence)
 output/code_route/
   voiture_reference.jpg         image de référence du modèle de voiture
   CHARTE.md                     règles fixes : formats, couleurs, cadrage, mascotte, voitures, son, sources
@@ -50,6 +50,7 @@ output/code_route/
 - Environnement **« video-agent-skills »** (personnel). Sites autorisés :
   - `api.elevenlabs.io` ;
   - `upload.wikimedia.org` et `commons.wikimedia.org` ;
+  - sources de vérification : `codes.droit.org`, `equipementsdelaroute.cerema.fr`, `www.securite-routiere.gouv.fr`, `www.service-public.gouv.fr`, `www.data.gouv.fr`, `echanges.dila.gouv.fr` ;
   - les registres de paquets (npm, PyPI…).
 - **Clé ElevenLabs** : enregistrée comme secret réseau de l'environnement. Dans le code, on envoie l'en-tête `xi-api-key: proxy-injected` et le proxy remplace cette valeur par la vraie clé.
   - Ne jamais demander la clé dans le chat ni l'écrire dans un fichier.
@@ -66,7 +67,15 @@ On commence par copier le dossier modèle : `cp -r priorite_droite_long <nouveau
   - Légifrance pour le texte du Code de la route ;
   - securite-routiere.gouv.fr ;
   - service-public.fr.
-- Noter les articles utilisés.
+- Noter les articles utilisés dans `<sujet>/SOURCES.md`, avec les citations exactes (voir `rond_point/SOURCES.md`).
+- **Comment lire ces sources depuis le cloud** (Légifrance bloque les robots, ne pas chercher à contourner) :
+  - articles du Code de la route : PDF de `codes.droit.org` (régénéré chaque jour depuis les données de Légifrance) :
+    `curl -sSL -o route.pdf "https://codes.droit.org/PDF/Code%20de%20la%20route.pdf" && pdftotext route.pdf r.txt`, puis `grep -n "R. 415-10" r.txt` ;
+  - panneaux : Instruction interministérielle sur la signalisation routière (IISR), PDF des 9 parties sur
+    `equipementsdelaroute.cerema.fr` (page « Versions consolidées de 2025 des 9 parties ») ; 3e partie = intersections et priorités ;
+  - securite-routiere.gouv.fr : le texte des pages est chargé par JavaScript, donc l'ouvrir avec Playwright (`page.goto` puis `innerText`) ;
+  - service-public.fr a déménagé sur `service-public.gouv.fr` ;
+  - en secours : données ouvertes LEGI de la DILA (`www.data.gouv.fr`, `echanges.dila.gouv.fr`).
 - Si un panneau intervient, vérifier son code officiel (AB1, AB2, AB3a…) et son aspect exact.
 
 ### Étape 2 : écrire le script (`script.json`)

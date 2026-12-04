@@ -1,0 +1,9 @@
+[
+ {"id":"hook","text":"Au rond-point, beaucoup de conducteurs se trompent de priorité. Et toi, tu sais qui passe ?"},
+ {"id":"question","text":"Tu arrives au rond-point. Une voiture tourne déjà dessus, elle vient de ta gauche. Qui passe en premier ? Toi… ou elle ? Tu as trois secondes."},
+ {"id":"answer","text":"C'est elle ! En entrant dans un rond-point, tu cèdes le passage à ceux qui tournent déjà dessus. Même si tu arrives par une grande route."},
+ {"id":"piege1","text":"Premier piège : le clignotant. Tu sors à gauche ? Tu serres à l'intérieur, clignotant à gauche. Et juste avant de sortir, clignotant à droite !"},
+ {"id":"piege2","text":"Deuxième piège : une place ronde sans aucun panneau. Là, ce n'est pas un vrai giratoire. C'est la priorité à droite : celui qui entre passe avant toi !"},
+ {"id":"panneau","text":"Le vrai giratoire, tu le reconnais à ce panneau : trois flèches qui tournent en rond. Et à l'entrée, la ligne Cédez le passage."},
+ {"id":"recap","text":"À retenir : au rond-point, ceux qui tournent déjà passent avant toi. Clignotant à droite pour sortir. Et sans panneau, priorité à droite. Abonne-toi, et le code ne te piégera plus !"}
+]
