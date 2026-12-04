@@ -1,6 +1,6 @@
 import json,re
 S=json.load(open('script.json'))
-OFF={"hook":.3,"question":5.3,"answer":14.6,"piege1":25.8,"piege2":35.6,"panneau":48.9,"recap":56.6}
+OFF={"hook":.3,"question":5.4,"answer":16.0,"piege1":26.4,"piege2":36.0,"panneau":46.6,"recap":54.6}
 DUR=68.0
 words=[];segs=[]
 for s in S:

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Priorité à droite — version longue</title>
+<!doctype html><html><head><meta charset="utf-8"><title>Le rond-point — version longue</title>
 <style>
 @font-face{font-family:P;src:url(poppins700.woff2) format('woff2');font-weight:700}
 @font-face{font-family:P;src:url(poppins800.woff2) format('woff2');font-weight:800}
@@ -30,12 +30,10 @@ canvas{display:block;position:absolute;inset:0}
  <div class="card" id="card"><div class="kick" id="kick"></div><div class="title" id="title"></div></div>
  <div class="tag" id="tag1"></div><div class="tag" id="tag2"></div>
  <div id="cd"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="132" fill="none" stroke="#eef1f5" stroke-width="18"/><circle id="cdr" cx="150" cy="150" r="132" fill="none" stroke="#ffb000" stroke-width="18" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="829.4"/></svg><div id="cdn">3</div></div>
- <div class="chip" id="chipP" style="top:440px"><div class="ico" style="background:#1e5aa8"><svg width="60" height="60" viewBox="0 0 60 60"><text x="30" y="47" text-anchor="middle" font-family="P" font-weight="800" font-size="50" fill="#fff">P</text></svg></div>Sortie de parking</div>
- <div class="chip" id="chipG" style="top:580px"><div class="ico" style="background:#e08a3c"><svg width="60" height="60" viewBox="0 0 60 60"><path d="M8 30 L30 10 L52 30 L46 30 L46 52 L14 52 L14 30Z" fill="#fff"/><rect x="22" y="34" width="16" height="18" fill="#e08a3c"/></svg></div>Sortie de garage</div>
  <div id="recap">
-  <div class="ri" id="r1"><div class="b" style="background:#ffb000"><svg width="44" height="44" viewBox="0 0 44 44"><text x="22" y="36" text-anchor="middle" font-family="P" font-weight="800" font-size="40" fill="#fff">?</text></svg></div>Pas de panneau, pas de feu</div>
-  <div class="ri" id="r2"><div class="b" style="background:#1f9d55"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M9 23 L18 32 L35 13" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>La droite passe avant toi</div>
-  <div class="ri" id="r3"><div class="b" style="background:#e8833a"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M12 12 L32 32 M32 12 L12 32" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>Sauf chemin de terre, parking, garage</div>
+  <div class="ri" id="r1"><div class="b" style="background:#1f9d55"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M9 23 L18 32 L35 13" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>On cède à ceux qui tournent</div>
+  <div class="ri" id="r2"><div class="b" style="background:#1f9d55"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M9 22 H33 M24 12 L34 22 L24 32" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Clignotant à droite pour sortir</div>
+  <div class="ri" id="r3"><div class="b" style="background:#e8833a"><svg width="44" height="44" viewBox="0 0 44 44"><text x="22" y="36" text-anchor="middle" font-family="P" font-weight="800" font-size="40" fill="#fff">!</text></svg></div>Sans panneau : priorité à droite</div>
  </div>
  <div id="sub">Abonne-toi pour la suite !</div>
  <div id="cap"></div>
@@ -58,52 +56,67 @@ function add(geo,mat,x=0,y=0,z=0,parent=scene,shadow=true){const m=new THREE.Mes
 const flat=m=>{m.rotation.x=-Math.PI/2;return m};
 
 // ================= MONDE =================
-const RW=3.6,SW=2.6,ZA=0,ZB=-60,ZC=-120,ZD=-185,NL=1.9,DL=1.8;
-add(new THREE.PlaneGeometry(500,500),std(0x5fa94a),0,-.02,-60).rotation.x=-Math.PI/2;
-const asphalt=std(0x474c55,{roughness:.92}),asphalt2=std(0x555a62,{roughness:.92}),side=std(0xe6e2da,{roughness:.85}),paint=new THREE.MeshBasicMaterial({color:0xdfe3e8});
-add(new THREE.BoxGeometry(2*RW,.02,320),asphalt,0,0,-60);                 // route principale (nord-sud)
-add(new THREE.BoxGeometry(120,.021,2*RW),asphalt,0,0,ZA);                // A : croisement complet
-add(new THREE.BoxGeometry(46,.021,2*NL),asphalt2,RW+23,0,ZB);            // B : petite route à droite
-add(new THREE.BoxGeometry(120,.021,2*RW),asphalt,0,0,ZD);                // D : croisement après le panneau
-// C : chemin de terre
-{const dirt=std(0x9a7650,{roughness:1}),rut=std(0x7d5e3e,{roughness:1});add(new THREE.BoxGeometry(46,.024,2*DL),dirt,RW+23,0,ZC);
- for(const dz of[-.85,.85])add(new THREE.BoxGeometry(46,.028,.5),rut,RW+23.4,0,ZC+dz,scene,false);add(new THREE.BoxGeometry(44,.03,.6),std(0x6fae55),RW+24,0,ZC,scene,false);
- const r=rng(9);const pe=std(0xb39673,{roughness:1});for(let i=0;i<40;i++)add(new THREE.DodecahedronGeometry(.08+r()*.1,0),pe,RW+1+r()*40,.05,ZC+(r()-.5)*3.2,scene,false)}
-// marquages : axe discontinu, interrompu aux carrefours
-const junc=[[ZA,RW+2],[ZB,NL+2],[ZC,DL+2],[ZD,RW+2]];
-for(let z=78;z>-218;z-=3.2){const zc=z-.8;if(junc.some(([j,h])=>Math.abs(zc-j)<h+1))continue;flat(add(new THREE.PlaneGeometry(.16,1.6),paint,0,.025,zc,scene,false))}
-for(const zj of[ZA,ZD])for(let d=RW+3;d<60;d+=3.2)for(const s of[-1,1])flat(add(new THREE.PlaneGeometry(1.6,.16),paint,s*(d+.8),.025,zj,scene,false));
-// trottoirs (bandes avec des ouvertures aux carrefours)
-function strip(x0,x1,z0,z1){const w=Math.abs(x1-x0),d=Math.abs(z1-z0);if(w<.05||d<.05)return;add(new THREE.BoxGeometry(w,.16,d),side,(x0+x1)/2,.08,(z0+z1)/2)}
-function along(sx,gaps){let z=80;const G=gaps.slice().sort((a,b)=>b[0]-a[0]);for(const [zc,h] of G){strip(sx*RW,sx*(RW+SW),z,zc+h);z=zc-h}strip(sx*RW,sx*(RW+SW),z,-220)}
-along(1,[[ZA,RW],[ZB,NL],[ZC,DL],[ZD,RW]]);along(-1,[[ZA,RW],[ZD,RW]]);
-for(const zj of[ZA,ZD])for(const sz of[-1,1])for(const sx of[-1,1])strip(sx*(RW+SW),sx*60,zj+sz*RW,zj+sz*(RW+SW));
-// maisons, arbres, haies
+// giratoire G centré en (0,0), place ronde P (sans aucun panneau) centrée en (0,PZ) ; sens giratoire = sens inverse des aiguilles d'une montre vu du ciel
+const RW=3.6,SW=2.6,RI=6,RO=13.4,LI=7.85,LO=11.55,PZ=-90;
+const D2R=Math.PI/180;
+const trunk=std(0x7a5a3c),leaf=[std(0x2f8a3c),std(0x46a447),std(0x237536)];
+add(new THREE.PlaneGeometry(700,700),std(0x5fa94a),0,-.02,-50).rotation.x=-Math.PI/2;
+const asphalt=std(0x474c55,{roughness:.92}),side=std(0xe6e2da,{roughness:.85}),paint=new THREE.MeshBasicMaterial({color:0xdfe3e8});
+function flatAt(geo,mat,x,z,beta=0,y=.025){const m=add(geo,mat,x,y,z,scene,false);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,beta,0);return m}
+// tronçons de route (axe nord-sud ou est-ouest) : [x0,z0,x1,z1]
+const SEGS=[[0,RO-1,0,150],[RO-1,0,120,0],[-RO+1,0,-120,0],[0,-RO+1,0,PZ+RO-1],[RO-1,PZ,120,PZ],[-RO+1,PZ,-120,PZ],[0,PZ-RO+1,0,-240]];
+for(const [x0,z0,x1,z1] of SEGS){const v=x0===x1,L=Math.abs(v?z1-z0:x1-x0),cx=(x0+x1)/2,cz=(z0+z1)/2;
+ add(new THREE.BoxGeometry(v?2*RW:L,.02,v?L:2*RW),asphalt,cx,0,cz);
+ // axe discontinu (arrêté 3 m avant l'anneau)
+ const sg=Math.sign(v?z1-z0:x1-x0);for(let d=3;d<L-1;d+=3.2){const px=v?x0:x0+sg*(d+.8),pz=v?z0+sg*(d+.8):z0;flatAt(new THREE.PlaneGeometry(.16,1.6),paint,px,pz,v?0:Math.PI/2)}
+ // trottoirs des deux côtés
+ for(const s of[-1,1]){const o=s*(RW+SW/2);add(new THREE.BoxGeometry(v?SW:L,.16,v?L:SW),side,v?cx+o:cx,.08,v?cz:cz+o)}}
+// anneaux : chaussée circulaire, ligne discontinue entre les deux voies, trottoir en quatre arcs, îlot central
+function ringRoad(cz){add(new THREE.CircleGeometry(RO,128),asphalt,0,.022,cz).rotation.x=-Math.PI/2;
+ const rm=(LI+LO)/2;for(let a=0;a<Math.PI*2;a+=.21)flatAt(new THREE.PlaneGeometry(1.1,.16),paint,rm*Math.cos(a),cz-rm*Math.sin(a),a+Math.PI/2,.03);
+ const gh=Math.asin((RW+.2)/RO);for(let k=0;k<4;k++){const a0=k*Math.PI/2+gh,a1=(k+1)*Math.PI/2-gh;const s=new THREE.Shape();s.moveTo((RO+SW)*Math.cos(a0),(RO+SW)*Math.sin(a0));s.absarc(0,0,RO+SW,a0,a1,false);s.lineTo(RO*Math.cos(a1),RO*Math.sin(a1));s.absarc(0,0,RO,a1,a0,true);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false,curveSegments:24});const m=add(g,side,0,0,cz);m.rotation.x=-Math.PI/2}
+ add(new THREE.CylinderGeometry(RI+.35,RI+.35,.2,96),std(0xd6d3cc,{roughness:.8}),0,.1,cz)}
+ringRoad(0);ringRoad(PZ);
+// îlot du giratoire : gazon, massifs fleuris, trois arbres
+{add(new THREE.CylinderGeometry(RI,RI,.32,96),std(0x63ad4c),0,.16,0);const r=rng(5);const fl=[std(0xe08a3c),std(0xf2c14e),std(0xd2643c),std(0xf4a3a8)];
+ for(let a=0;a<Math.PI*2;a+=.26)add(new THREE.DodecahedronGeometry(.42+r()*.15,0),fl[Math.floor(a/.26)%4],(RI-.9)*Math.cos(a),.45,-(RI-.9)*Math.sin(a));
+ tree(-1.6,-1,1.25,0);tree(1.9,-.6,1.05,1);tree(.1,1.9,1.15,2)}
+// place ronde P : dallage clair, obélisque, bancs, lampadaires (aucun panneau, aucune ligne Cédez le passage)
+{add(new THREE.CylinderGeometry(RI,RI,.3,96),std(0xd9cbb0,{roughness:.9}),0,.15,PZ);add(new THREE.CylinderGeometry(2.2,2.4,.6,48),std(0xbfb6a6),0,.45,PZ);
+ add(new THREE.BoxGeometry(1.1,1.1,1.1),std(0xa79f92),0,1.2,PZ);const ob=new THREE.CylinderGeometry(.18,.5,4.2,4,1);ob.rotateY(Math.PI/4);add(ob,std(0xcfc8bb),0,3.8,PZ);
+ for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;add(new THREE.CylinderGeometry(.06,.08,3.4,10),std(0x2d3846),(RI-.7)*Math.cos(a),1.7,PZ-(RI-.7)*Math.sin(a));add(new THREE.SphereGeometry(.28,16,10),std(0xfff3d0,{emissive:0xffe6a0,emissiveIntensity:.3}),(RI-.7)*Math.cos(a),3.45,PZ-(RI-.7)*Math.sin(a));
+  const b=add(new THREE.BoxGeometry(1.8,.45,.6),std(0x8a6a4a),(RI-2.2)*Math.cos(a+.4),.55,PZ-(RI-2.2)*Math.sin(a+.4));b.rotation.y=a+.4+Math.PI/2}}
+// lignes « Cédez le passage » aux quatre entrées du giratoire G (pas sur la place P)
+const YIELD_Z=RO+.55;
+for(const phi of[0,90,180,270]){const g=new THREE.Group();g.rotation.y=(phi-270)*D2R;scene.add(g);for(let x=.45;x<RW;x+=.95){const m=add(new THREE.PlaneGeometry(.55,.5),paint,x,.03,YIELD_Z,g,false);m.rotation.x=-Math.PI/2}}
+// maisons, arbres
 const roofM=[std(0xd2643c),std(0xe08a3c),std(0xb8553a),std(0x6f7780)],wallM=[std(0xfaf1e2),std(0xf6e3c8),std(0xf3ece4),std(0xf7e0d2),std(0xeef0e2)];
 const win_=std(0x2f4a66,{roughness:.2,metalness:.1}),door=std(0x6b4f3a);
 function house(x,z,w,d,h,k,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
  add(new THREE.BoxGeometry(w,h,d),wallM[k%5],0,h/2,0,g);const r=new THREE.CylinderGeometry(0,.5,1,4,1);r.rotateY(Math.PI/4);const rm=add(r,roofM[k%4],0,h+.9,0,g);rm.scale.set(w*1.5,1.8,d*1.5);
  for(let i=0;i<Math.floor(w/1.6);i++)add(new THREE.BoxGeometry(.8,.8,.05),win_,-w/2+.9+i*1.6,h*.62,d/2+.02,g,false);add(new THREE.BoxGeometry(.9,1.5,.06),door,w/2-.9,.75,d/2+.03,g,false)}
-const trunk=std(0x7a5a3c),leaf=[std(0x2f8a3c),std(0x46a447),std(0x237536)],hedge=std(0x2f7f3a);
 function tree(x,z,s,k){add(new THREE.CylinderGeometry(.15*s,.2*s,1.2*s,8),trunk,x,.6*s,z);add(new THREE.IcosahedronGeometry(1*s,1),leaf[k%3],x,1.9*s,z).scale.y=1.15}
-{const r=rng(21);let k=0;const free=(x,z)=>!(Math.abs(x)<RW+SW+3)&&!junc.some(([j,h])=>Math.abs(z-j)<h+SW+3&&(j!==ZB&&j!==ZC||x>0))&&!(Math.abs(z-ZA)<RW+SW+3)&&!(Math.abs(z-ZD)<RW+SW+3);
- for(let z=70;z>-215;z-=9+r()*3)for(const s of[-1,1]){const x=s*(RW+SW+5.5+r()*2);if(free(x,z)){house(x,z,4.5+r()*2,4+r()*1.5,3+r()*.9,k++,s>0?-Math.PI/2:Math.PI/2);if(r()<.7)tree(s*(RW+SW+1.3),z+4.5,.8+r()*.35,k)}
-   const x2=s*(RW+SW+16+r()*3);if(free(x2,z+4))house(x2,z+4,5,4.5,3.2+r(),k++,s>0?-Math.PI/2:Math.PI/2)}
- for(const zj of[ZA,ZD])for(let x=12;x<58;x+=9+r()*2)for(const s of[-1,1])for(const sz of[-1,1]){house(s*x,zj+sz*(RW+SW+5.5),4.5+r()*1.5,4.2,3+r()*.8,k++,sz>0?0:Math.PI);if(r()<.6)tree(s*(x+4.5),zj+sz*(RW+SW+1.3),.85+r()*.3,k)}
- // petite route B bordée de haies, chemin C bordé d'arbres et d'un champ
- for(let x=RW+4;x<48;x+=3)for(const s of[-1,1])add(new THREE.BoxGeometry(2.4,.8,.8),hedge,x,.4,ZB+s*(NL+.8));
- add(new THREE.BoxGeometry(40,.03,26),std(0xc9b45a,{roughness:1}),RW+26,0,ZC-15.5,scene,false);
- for(let x=RW+7;x<48;x+=5.5)tree(x,ZC+DL+1.6,.95+r()*.3,k++);}
-// panneau AB1 : fichier SVG officiel uniquement (dossier panneaux/ à la racine du dépôt), jamais redessiné
-const SIGN_SRC='../../../panneaux/AB1.svg';
-const SIGN=new THREE.Group();scene.add(SIGN);SIGN.position.set(RW+1.3,0,ZD+20);SIGN.visible=false;
-add(new THREE.CylinderGeometry(.06,.06,2.6,12),std(0x9aa3ad,{metalness:.5,roughness:.35}),0,1.3,0,SIGN);
-const SIGN_READY=new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+const segDist=(x,z,[x0,z0,x1,z1])=>{const v=x0===x1;if(v){const a=Math.min(z0,z1),b=Math.max(z0,z1);return Math.hypot(x-x0,z<a?a-z:z>b?z-b:0)}const a=Math.min(x0,x1),b=Math.max(x0,x1);return Math.hypot(z-z0,x<a?a-x:x>b?x-b:0)};
+const free=(x,z,m)=>SEGS.every(s=>segDist(x,z,s)>RW+SW+m)&&Math.hypot(x,z)>RO+SW+m+1&&Math.hypot(x,z-PZ)>RO+SW+m+1;
+{const r=rng(21);let k=0;
+ for(const S of SEGS){const [x0,z0,x1,z1]=S,v=x0===x1,L=Math.abs(v?z1-z0:x1-x0),sg=Math.sign(v?z1-z0:x1-x0);
+  for(let d=6;d<L;d+=9+r()*3)for(const s of[-1,1]){const off=RW+SW+5.5+r()*2;const x=v?x0+s*off:x0+sg*d,z=v?z0+sg*d:z0+s*off;
+   const rot=v?(s>0?-Math.PI/2:Math.PI/2):(s>0?Math.PI:0);
+   if(free(x,z,2.5)){house(x,z,4.5+r()*2,4+r()*1.5,3+r()*.9,k++,rot);const tx=v?x0+s*(RW+SW+1.3):x+2.5,tz=v?z+2.5:z0+s*(RW+SW+1.3);if(r()<.7&&free(tx,tz,.6))tree(tx,tz,.8+r()*.35,k)}
+   const off2=off+11+r()*3,x2=v?x0+s*off2:x+1,z2=v?z+1:z0+s*off2;if(free(x2,z2,8))house(x2,z2,5,4.5,3.2+r(),k++,rot)}}
+ // arbres autour des deux carrefours, entre les branches
+ for(const cz of[0,PZ])for(let k2=0;k2<4;k2++){const a=k2*Math.PI/2+Math.PI/4;for(const d of[RO+SW+2.5,RO+SW+7]){const x=d*Math.cos(a),z=cz-d*Math.sin(a);if(free(x,z,.5))tree(x,z,.95+r()*.3,k++)}}}
+// panneaux : fichiers SVG officiels uniquement (dossier panneaux/ à la racine du dépôt), jamais redessinés
+function officialSign(code,x,z,rot){const G=new THREE.Group();scene.add(G);G.position.set(x,0,z);G.rotation.y=rot;G.visible=false;
+ add(new THREE.CylinderGeometry(.06,.06,2.6,12),std(0x9aa3ad,{metalness:.5,roughness:.35}),0,1.3,0,G);const src='../../../panneaux/'+code+'.svg';
+ G.ready=new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
   const k=Math.min(1024/img.width,1024/img.height),w=img.width*k,h=img.height*k;x.drawImage(img,(1024-w)/2,1024-h,w,h);const st=new THREE.CanvasTexture(c);st.encoding=THREE.sRGBEncoding;st.anisotropy=8;
-  add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,transparent:true,alphaTest:.3,roughness:.5}),0,3.15,.08,SIGN).castShadow=false;
-  const bk=add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,color:0x8a9099,transparent:true,alphaTest:.3}),0,3.15,.06,SIGN);bk.rotation.y=Math.PI;window.SIGN_OK=true;res()};
- img.onerror=()=>{console.warn('Panneau officiel introuvable : '+SIGN_SRC);window.SIGN_OK=false;res()};img.src=SIGN_SRC});
-SIGN.rotation.y=-.25;
+  add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,transparent:true,alphaTest:.3,roughness:.5}),0,3.15,.08,G).castShadow=false;
+  const bk=add(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshStandardMaterial({map:st,color:0x8a9099,transparent:true,alphaTest:.3}),0,3.15,.06,G);bk.rotation.y=Math.PI;G.ok=true;res()};
+  img.onerror=()=>{console.warn('Panneau officiel introuvable : '+src);G.ok=false;res()};img.src=src});return G}
+const SIGN=officialSign('AB25',RW+1.3,44,-.25), YIELD_SIGN=officialSign('AB3a',RW+1.3,17.2,-.25);
+const SIGN_READY=Promise.all([SIGN.ready,YIELD_SIGN.ready]).then(()=>{window.SIGN_OK=SIGN.ok&&YIELD_SIGN.ok});
 
 // ================= VOITURES =================
 function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,{roughness:.35,metalness:.1});
@@ -158,20 +171,39 @@ function car(color){const g=new THREE.Group();scene.add(g);const body=std(color,
   for(const o of list){const geo=o.geometry.clone();geo.computeBoundingBox();const bb=geo.boundingBox,cc=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
    const sw=new THREE.Vector3().copy(sz).multiply(o.scale);geo.translate(-cc.x,-cc.y,-cc.z);geo.scale(1+2*th/sw.x,1+2*th/sw.y,1+2*th/sw.z);geo.translate(cc.x,cc.y,cc.z);
    const ol=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x111418,side:THREE.BackSide}));ol.position.copy(o.position);ol.rotation.copy(o.rotation);ol.scale.copy(o.scale);o.parent.add(ol)}}
- g.userData={W,tl};
- g.set=(p,brake=false)=>{g.visible=true;g.position.set(p.x,0,p.z);g.rotation.y=p.h;W.forEach(w=>w.rotation.z=-p.d/.38);tl.emissiveIntensity=brake?2.2:.2};return g}
+ // clignotants orange (avant, arrière), côté gauche = z négatif dans le repère de la voiture
+ const BK={},BKH={};for(const sd of[-1,1]){const m=new THREE.MeshStandardMaterial({color:0x7a5a20,emissive:0xff9a00,emissiveIntensity:0,roughness:.3});BK[sd]=m;lamp(m,2.0,.6,sd*.86,.1,.07,.1);lamp(m,-2.02,.62,sd*.86,.1,.07,.1);lamp(m,.66,1.0,sd*.99,.06,.04,.05);
+  const hm=new THREE.MeshBasicMaterial({color:0xffb030,transparent:true,opacity:0,depthWrite:false});BKH[sd]=hm;for(const x of[2.0,-2.02])lamp(hm,x,.65,sd*.9,.34,.3,.34)}
+ g.userData={W,tl,BK,BKH};
+ g.set=(p,brake=false,blink=0,t=0)=>{g.visible=true;g.position.set(p.x,0,p.z);g.rotation.y=p.h;W.forEach(w=>w.rotation.z=-p.d/.38);tl.emissiveIntensity=brake?2.2:.2;
+  const on=blink!==0&&Math.floor(t*3)%2===0;for(const sd of[-1,1]){const a=on&&sd===blink;BK[sd].color.set(a?0xffb030:0x7a5a20);BK[sd].emissiveIntensity=a?3.2:0;BKH[sd].opacity=a?.55:0}};return g}
 const BLUE=car(0x1f63e6),RED=car(0xe8402f);
 // chemins : liste de points (x,z) -> position, cap, distance pour une abscisse s
-function path(pts){const seg=[];let L=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,l,L0:L});L+=l}
- return {L,at(s){s=cl(s,0,L-1e-6);const q=seg.find(q=>s<=q.L0+q.l)||seg[seg.length-1];const u=(s-q.L0)/q.l;const dx=q.b[0]-q.a[0],dz=q.b[1]-q.a[1];return{x:q.a[0]+dx*u,z:q.a[1]+dz*u,h:Math.atan2(-dz,dx),d:s}}}}
+function path(pts){const seg=[];let L=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;seg.push({a,b,l,L0:L});L+=l}
+ return {L,pts,at(s){s=cl(s,0,L-1e-6);const q=seg.find(q=>s<=q.L0+q.l)||seg[seg.length-1];const u=(s-q.L0)/q.l;const dx=q.b[0]-q.a[0],dz=q.b[1]-q.a[1];return{x:q.a[0]+dx*u,z:q.a[1]+dz*u,h:Math.atan2(-dz,dx),d:s}},
+  sOf(x,z){let best=0,bd=1e9;for(let s=0;s<L;s+=.05){const p=this.at(s),d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=s}}return best}}}
 const straightN=(x,z0,z1)=>path([[x,z0],[x,z1]]);
+// lissage des virages (Chaikin)
+function chaikin(P,it=4){for(let k=0;k<it;k++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];Q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}Q.push(P[P.length-1]);P=Q}return P}
+// arc de cercle (angles en degrés, sens inverse des aiguilles d'une montre vu du ciel = sens giratoire)
+const arcPts=(cz,r0,a0,a1,r1=r0)=>{const n=Math.max(2,Math.ceil(Math.abs(a1-a0)/4));return Array.from({length:n+1},(_,k)=>{const u=k/n,a=(a0+(a1-a0)*u)*D2R,r=r0+(r1-r0)*u;return[r*Math.cos(a),cz-r*Math.sin(a)]})};
+// position sur l'anneau extérieur de G pour un angle θ (radians)
+const onRing=(th,cz=0,r=LO)=>({x:r*Math.cos(th),z:cz-r*Math.sin(th),h:th+Math.PI/2,d:th*r});
 const BL=2.1;
-// mouvement 1D : départ s0, profils par morceaux [t0,t1,s0,s1,ease]
 function prof(t,P){let s=P[0][2];for(const [t0,t1,a,b,e] of P){if(t<t0)return s;s=lerp(a,b,(e||eo)((t-t0)/(t1-t0)))}return s}
-const A_blue=straightN(1.8,30,-40), A_red=path([[32,ZA-1.8],[-40,ZA-1.8]]);
-const B_blue=straightN(1.8,ZB+28,ZB-40);
-const B_red=(()=>{const zc=ZB-.6,R=2.4,xs=1.8+R,pts=[[26,zc],[xs,zc]];for(let i=1;i<=12;i++){const a=i/12*Math.PI/2;pts.push([xs-Math.sin(a)*R,zc-(1-Math.cos(a))*R])}pts.push([1.8,ZB-40]);return path(pts)})();
-const C_blue=straightN(1.8,ZC+26,ZC-30), C_red=path([[RW+.6+BL+6,ZC-.6],[RW+.6+BL,ZC-.6]]);
+const lin=u=>u;
+// A : j'arrive par le sud, je cède, j'entre, je prends la 1re sortie (est). La rouge tourne déjà sur l'anneau.
+const A_blue=path(chaikin([[1.8,62],[1.8,15.5],...arcPts(0,LO,279,351),[18,1.8],[80,1.8]]));
+const A_red=path(chaikin([...arcPts(0,LO,95,351),[18,1.8],[90,1.8]]));
+const A_STOP=A_blue.sOf(1.8,YIELD_Z+BL+.5);
+// B : sortie à gauche (ouest) : je serre à l'intérieur, puis je reviens à l'extérieur avant de sortir
+const B_PTS=chaikin([[1.8,60],[1.8,15.5],[2.6,12.2],...arcPts(0,LI,300,505),...arcPts(0,LI,505,531,LO),[-18,-1.8],[-80,-1.8]]);
+const B_blue=path(B_PTS);
+const B_ENTRY=B_blue.sOf(1.8,YIELD_Z+BL),B_LC=B_blue.sOf(LI*Math.cos(500*D2R),-LI*Math.sin(500*D2R)),B_OUT=B_blue.sOf(-18,-1.8);
+// C : place ronde sans panneau : je tourne sur l'anneau, la rouge arrive par le nord (à ma droite) et entre : priorité à droite
+const C_blue=path(chaikin([...arcPts(PZ,LO,300,531),[-18,PZ-1.8],[-80,PZ-1.8]]));
+const C_red=path(chaikin([[-1.8,PZ-80],[-1.8,PZ-LO-2],...arcPts(PZ,LO,99,171),[-18,PZ-1.8],[-80,PZ-1.8]]));
+const C_START=C_blue.sOf(LO*Math.cos(330*D2R),PZ-LO*Math.sin(330*D2R)),C_STOP=C_blue.sOf(LO*Math.cos(64*D2R),PZ-LO*Math.sin(64*D2R)),C_RIN=C_red.sOf(-1.8,PZ-LO-2.5);
 
 // ================= AIDES VISUELLES =================
 const mBasic=(c,o=.85)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
@@ -183,10 +215,14 @@ function setArrow(a,x,z,rot,len,op){const {shaft,head,m,ws,wh,wm}=a.userData;a.v
 const ARR1=groundArrow(0x2ee66b),ARR2=groundArrow(0x2ee66b);
 const STOPZ=flat(add(new THREE.PlaneGeometry(3.2,1.1),mBasic(0xe8833a,0),0,.06,0,scene,false));
 const HALO=flat(add(new THREE.RingGeometry(2.6,3.0,48),mBasic(0x2ee66b,0),0,.06,0,scene,false));
+function ribbon(pts,w,color){const pos=[];for(let i=0;i<pts.length-1;i++){const [x0,z0]=pts[i],[x1,z1]=pts[i+1];const L=Math.hypot(x1-x0,z1-z0)||1;const nx=-(z1-z0)/L*w/2,nz=(x1-x0)/L*w/2;
+  pos.push(x0+nx,.07,z0+nz,x0-nx,.07,z0-nz,x1+nx,.07,z1+nz,x0-nx,.07,z0-nz,x1-nx,.07,z1-nz,x1+nx,.07,z1+nz)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const mt=mBasic(color,0);mt.side=THREE.DoubleSide;const m=new THREE.Mesh(geo,mt);m.renderOrder=1;scene.add(m);m.userData.n=pos.length/3;return m}
+const TRAIL=ribbon(B_PTS.filter(([x,z])=>z<YIELD_Z+1.5&&x>-22),1.1,0x2ee66b);
 
 // ================= LUMIÈRES =================
 scene.add(new THREE.HemisphereLight(0xdce8ff,0x8a9078,.7));
-const sun=new THREE.DirectionalLight(0xffe9cc,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun);scene.add(sun.target);
+const sun=new THREE.DirectionalLight(0xffe9cc,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun);scene.add(sun.target);
 
 // ================= LUMO (mascotte, rendue dans un encart) =================
 const LS=new THREE.Scene();const LC=new THREE.PerspectiveCamera(30,330/440,.1,50);LC.position.set(0,2.6,9.2);LC.lookAt(0,2.05,0);
@@ -216,18 +252,19 @@ const ARMS=[-1,1].map(sd=>{const p=new THREE.Group();p.position.set(sd*.85,2.3,0
  const fing=new THREE.Group();p.add(fing);fing.visible=false;[-.09,-.03,.03,.09].forEach((x,k)=>ad(fing,new THREE.CapsuleGeometry(.032,.11+(k==1||k==2?.03:0),4,8),glove,x,.2,0));ad(fing,new THREE.CapsuleGeometry(.032,.08,4,8),glove,-.17,.06,0).rotation.z=.8;
  return{p,sd,hand,thumb,fing}});
 // humeur (couleur du feu + expression) : [t, feu (0 rouge,1 orange,2 vert), expression]
-const MOOD=[[0,0,'surprise'],[5.3,1,'neutre'],[14.6,2,'content'],[25.0,0,'surprise'],[33,0,'neutre'],[35.6,0,'surprise'],[38.5,2,'content'],[48.3,1,'neutre'],[51.24,2,'content'],[56.0,2,'neutre'],[63.3,2,'content']];
+const MOOD=[[0,0,'surprise'],[5.4,1,'neutre'],[16.0,2,'content'],[26.0,0,'surprise'],[29.2,2,'content'],[35.8,0,'surprise'],[40.55,1,'neutre'],[46.3,1,'neutre'],[48.61,2,'content'],[54.3,2,'neutre'],[62.04,2,'content']];
 // consignes par phrase : [début de phrase, cible du regard, geste]. Le regard ne change qu'au début d'une phrase.
-// cibles : 'viewer' (le spectateur) | 'inter' | 'red' | 'blue' | 'lane' | 'sign' (monde 3D) | 'chips' | 'r2' | 'r3' (éléments d'interface)
+// cibles : 'viewer' (le spectateur) | 'inter' | 'inter2' | 'red' | 'blue' | 'road' | 'exitW' | 'sign' | 'line' (monde 3D) | 'r1' | 'r2' | 'r3' (éléments d'interface)
 // gestes : 'rest' | 'point' (bras vers la cible) | 'thumb' (ce qu'il faut faire) | 'stop' (ce qu'il ne faut pas faire, + « non » de la tête)
-const CUES=[[0.3,'inter','point'],[2.83,'viewer','rest'],[5.3,'inter','point'],[6.69,'red','point'],[8.44,'viewer','rest'],[10.06,'viewer','rest'],
- [14.6,'blue','thumb'],[15.45,'red','point'],[19.84,'viewer','thumb'],
- [25.8,'lane','point'],[28.29,'lane','stop'],[29.8,'red','point'],
- [35.6,'red','point'],[38.53,'red','point'],[42.22,'chips','point'],
- [48.9,'viewer','rest'],[51.24,'sign','point'],
- [56.6,'viewer','rest'],[58.77,'r2','thumb'],[60.91,'r3','point'],[63.33,'viewer','thumb']];
+const CUES=[[0.3,'inter','point'],[3.33,'viewer','rest'],
+ [5.4,'blue','point'],[6.56,'red','point'],[9.28,'viewer','rest'],
+ [16.0,'red','point'],[16.78,'blue','thumb'],[20.9,'blue','point'],
+ [26.4,'blue','point'],[28.26,'exitW','point'],[29.2,'blue','thumb'],[31.4,'blue','thumb'],
+ [36.0,'inter2','point'],[38.65,'inter2','stop'],[40.55,'red','point'],[42.11,'red','point'],
+ [46.6,'sign','point'],[50.71,'line','point'],
+ [54.6,'r1','thumb'],[58.31,'r2','thumb'],[59.96,'r3','point'],[62.04,'viewer','thumb']];
 const BASE_YAW=.2; // corps légèrement tourné vers la droite (vers l'action), jamais vers la gauche
-const worldTarget={inter:()=>V(0,0,ZA),red:()=>RED.position.clone().setY(1),blue:()=>BLUE.position.clone().setY(1),lane:()=>V(9,0,ZB),sign:()=>V(SIGN.position.x,3.15,SIGN.position.z)};
+const worldTarget={inter:()=>V(0,0,0),inter2:()=>V(0,1,PZ),red:()=>RED.position.clone().setY(1),blue:()=>BLUE.position.clone().setY(1),road:()=>V(1.8,0,30),exitW:()=>V(-19,0,-1.8),sign:()=>V(SIGN.position.x,3.15,SIGN.position.z),line:()=>V(1.8,0,YIELD_Z)};
 const toScreen=v=>{const p=v.clone().project(cam);return[(p.x+1)/2*1080,(1-p.y)/2*1920]};
 const lumoScreen=v=>{const p=v.clone().project(LC);return[(p.x+1)/2*330,1000+(1-p.y)/2*440]};
 let FACE_S,SHOULDER_S;
@@ -235,7 +272,7 @@ function prepareCues(){ // position moyenne de chaque cible à l'écran pendant 
  LUMO.rotation.set(0,BASE_YAW,0);LUMO.updateMatrixWorld(true);LC.updateMatrixWorld();
  FACE_S=lumoScreen(FACE.getWorldPosition(new THREE.Vector3()));SHOULDER_S=lumoScreen(ARMS[1].p.getWorldPosition(new THREE.Vector3()));
  const rect=id=>{const e=$(id),r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
- const ui={chips:[540,560],r2:[(60+930)/2,430+96+22+48],r3:[(60+930)/2,430+2*(96+22)+48]};
+ const ui={r1:rect('r1'),r2:rect('r2'),r3:rect('r3')};
  CUES.forEach((c,i)=>{const t0=c[0],t1=i<CUES.length-1?CUES[i+1][0]:TL.dur;c.t0=t0;
   if(c[1]==='viewer'){c.s=null;return}
   if(ui[c[1]]){c.s=ui[c[1]];return}
@@ -251,7 +288,7 @@ const mixP=(a,b,u)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].m
 function lumoAt(t){const m=MOOD.filter(q=>q[0]<=t).pop();const [t0,light,ex]=m;const since=t-t0;
  const speaking=TL.words.find(w=>t>=w.t0-.02&&t<=w.t1+.02);
  // feu (clignote pendant le compte à rebours : c'est le signal, pas un mouvement du corps)
- let on=light,blink=(t>=11.2&&t<14.4)?(Math.floor((t-11.2)*4)%2===0):true;
+ let on=light,blink=(t>=12.8&&t<15.8)?(Math.floor((t-12.8)*4)%2===0):true;
  LIGHTS.forEach((l,i)=>{const a=i===on&&blink;l.m.color.set(a?l.c:0x2a2a2a);l.m.emissiveIntensity=a?2.4:0});GLOW.color.set(LIGHTS[on].c);GLOW.intensity=blink?1.3:0;GLOW.position.set(0,2.55-on*.62,1.1);
  // consigne courante + transition douce (0,25 s) depuis la précédente, puis immobile
  let ci=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k][0])ci=k;
@@ -271,13 +308,13 @@ function lumoAt(t){const m=MOOD.filter(q=>q[0]<=t).pop();const [t0,light,ex]=m;c
  let shake=0;if(CUES[ci][2]==='stop'){const k=t-CUES[ci][0];shake=k<1.0?.13*Math.sin(k*Math.PI*2*2.5)*(1-k):0}
  // corps : apparition, petit saut seulement aux changements d'humeur (jamais pendant une question), aucun balancement
  const ent=back((t-.15)/.45);LUMO.scale.setScalar(Math.max(.001,ent));
- const hop=(t>=8.44&&t<14.6)?0:.22*Math.max(0,1-since/.3)*Math.sin(cl(since/.3)*Math.PI);LUMO.position.y=hop;
+ const hop=(t>=9.28&&t<16.0)?0:.22*Math.max(0,1-since/.3)*Math.sin(cl(since/.3)*Math.PI);LUMO.position.y=hop;
  LUMO.rotation.set(P.pitch,Math.max(.02,P.yaw+shake),0)}
 
 // ================= INTERFACE =================
 const $=id=>document.getElementById(id);
-const TITLES=[[0,'Code de la route','Le carrefour piège','#14213d'],[5.3,'Pas de panneau, pas de feu','Tu passes ou tu t’arrêtes ?','#14213d'],[14.6,'Réponse','Priorité à droite','#1f9d55'],
- [25.0,'Piège n°1','La petite route à droite','#e8402f'],[35.0,'Piège n°2','Le chemin de terre','#e8402f'],[48.3,'Le panneau','Ce triangle avec une croix ?','#14213d'],[51.24,'Panneau AB1','Priorité à droite','#1f9d55'],[56.0,'À retenir','Priorité à droite','#1f9d55']];
+const TITLES=[[0,'Code de la route','Le rond-point','#14213d'],[5.4,'Tu arrives au rond-point','Qui passe en premier ?','#14213d'],[16.0,'Réponse','Celui qui tourne déjà','#1f9d55'],
+ [26.0,'Piège n°1','Le clignotant','#e8402f'],[35.8,'Piège n°2','La place sans panneau','#e8402f'],[46.3,'Le panneau','Carrefour à sens giratoire','#14213d'],[50.71,'À l’entrée','Cédez le passage','#e8833a'],[54.3,'À retenir','Le rond-point','#1f9d55']];
 function titleAt(t){const i=TITLES.filter(q=>q[0]<=t).length-1;const [t0,k,ti,c]=TITLES[i];$('kick').textContent=k;$('title').textContent=ti;$('title').style.color=c;$('title').style.fontSize=Math.min(70,780/(ti.length*.6))+'px';
  const a=back((t-t0)/.4),c0=back((t-.1)/.5);$('card').style.transform=`translateY(${(1-c0)*-300}px) scale(${i?lerp(.92,1,a):1})`;$('card').style.opacity=(1-win(t,55.6,56.4,.2,.2)*0)}
 function pin(el,v3,op,s=1){const v=v3.clone().project(cam);el.style.opacity=op.toFixed(3);if(op<=0)return;const hw=el.offsetWidth/2+40;let cx=cl((v.x+1)/2*1080,hw,1080-hw-100);const top=Math.max(380,(1-v.y)/2*1920-el.offsetHeight-18);if(top+el.offsetHeight>990&&top<1440)cx=Math.max(cx,350+el.offsetWidth/2);el.style.left=(cx-el.offsetWidth/2).toFixed(1)+'px';el.style.top=top.toFixed(1)+'px';el.style.transform=`scale(${s.toFixed(3)})`;el.style.transformOrigin='50% 100%'}
@@ -291,52 +328,56 @@ function captions(t){const C=TL.cards;let i=-1;for(let k=0;k<C.length;k++){if(t>
  const a=back((t-C[i].t0+.08)/.25);cap.style.opacity=1;cap.style.transform=`scale(${lerp(.9,1,a)})`}
 
 // ================= CAMÉRA =================
-function orbit(tg,th,el,dist){cam.position.set(tg.x+Math.sin(th)*Math.cos(el)*dist,Math.sin(el)*dist,tg.z+Math.cos(th)*Math.cos(el)*dist);cam.lookAt(tg)}
+function orbit(tg,th,el,dist){cam.position.set(tg.x+Math.sin(th)*Math.cos(el)*dist,Math.sin(el)*dist,tg.z+Math.cos(th)*Math.cos(el)*dist);cam.lookAt(tg);cam.updateMatrixWorld()}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // ================= RENDU =================
 function setScene(t){
- RED.visible=BLUE.visible=true;SIGN.visible=!!window.SIGN_OK;let tg1=null,tg2=null;
- setArrow(ARR1,0,0,0,0,0);setArrow(ARR2,0,0,0,0,0);STOPZ.material.opacity=0;STOPZ.rotation.z=0;HALO.material.opacity=0;
- let focus=V(0,0,0);
- if(t<25){ // ----- A : le carrefour (accroche, question, compte à rebours, réponse)
-  const sb=prof(t,[[0,9.5,0,20,eo],[14.6,16.0,20,23.6,eo],[21.0,25,23.6,52,ei]]);const pb=A_blue.at(sb);BLUE.set(pb,t>9&&t<21);
-  const sr=prof(t,[[0,9.5,0,22,eo],[15.0,21.5,22,62,(u)=>u<.3?ei(u/.3)*.18:.18+(u-.3)/.7*.82]]);const pr=A_red.at(sr);RED.set(pr,false);
-  setArrow(ARR1,9,ZA-1.8,Math.PI,lerp(0,17,eo((t-15.2)/.8)),win(t,15.2,20.5,.3,.5));
-  setArrow(ARR2,1.8,ZA+3,Math.PI/2,lerp(0,10,eo((t-21)/.7)),win(t,21,24.6,.3,.3));
-  STOPZ.position.set(1.8,.06,ZA+RW-.3);STOPZ.material.opacity=.75*win(t,15.4,20.9,.3,.3);
-  HALO.position.set(pr.x,.06,pr.z);HALO.material.opacity=.7*win(t,6.7,20,.3,.4);HALO.scale.setScalar(1+.08*Math.sin(t*9));
-  const u=io((t-4.5)/20),h=io(t/4.5);const tg=V(lerp(1.6,.6,u),0,lerp(8.5,5.2,u));orbit(tg,lerp(.7,lerp(.22,.06,u),h),lerp(1.3,lerp(1.02,.86,u),h),lerp(85,lerp(40,33,u),h));
-  tag($('tag1'),'Vient de ta droite','#1f9d55',V(pr.x,2.9,pr.z),win(t,6.7,20.4,.25,.3),back((t-6.7)/.4));
-  const go=t>=21;tag($('tag2'),go?'À toi, tu passes':'Je m’arrête',go?'#1f9d55':'#e8833a',V(pb.x,2.4,pb.z+3.4),win(t,14.7,24.4,.25,.3),go?lerp(.7,1,back((t-21)/.35)):back((t-14.7)/.4));
- } else if(t<35){ // ----- B : la petite route
-  const sb=prof(t,[[25,29.6,0,24.4,eo],[33.2,35,24.4,34,ei]]);const pb=B_blue.at(sb);BLUE.set(pb,t>28&&t<33.2);
-  const sr=prof(t,[[25,29.8,0,19,eo],[30.0,34.6,19,B_red.L-12,io]]);const pr=B_red.at(sr);RED.set(pr,false);
-  setArrow(ARR1,6.5,ZB-.6,Math.PI,lerp(0,3.2,eo((t-29.5)/.5)),win(t,29.5,33,.3,.4));
-  STOPZ.position.set(1.8,.06,ZB+NL-.1);STOPZ.material.opacity=.75*win(t,28.3,33.1,.3,.3);
-  HALO.position.set(pr.x,.06,pr.z);HALO.material.opacity=.7*win(t,29.6,33.4,.3,.4);
-  const u=io((t-25)/10);orbit(V(lerp(3.2,2.4,u),0,lerp(ZB+4,ZB+1,u)),lerp(.36,.26,u),lerp(1.0,.92,u),lerp(36,32,u));
-  tag($('tag1'),'Prioritaire !','#1f9d55',V(pr.x,2.9,pr.z),win(t,29.6,33.6,.25,.3),back((t-29.6)/.4));
-  tag($('tag2'),'Je cède','#e8833a',V(pb.x,2.9,pb.z),win(t,28.4,33.2,.25,.3),back((t-28.4)/.4));
- } else if(t<48.3){ // ----- C : le chemin de terre
-  const sb=prof(t,[[35,48.3,0,56,(u)=>u]]);const pb=C_blue.at(sb);BLUE.set(pb,false);
-  const pr=C_red.at(C_red.L);RED.set(pr,true);
-  setArrow(ARR1,1.8,ZC+8,Math.PI/2,lerp(0,15,eo((t-38.5)/.8)),win(t,38.5,43.5,.3,.5));
-  STOPZ.position.set(RW+.25,.06,ZC-.6);STOPZ.rotation.z=Math.PI/2;STOPZ.material.opacity=.75*win(t,38.5,44.5,.3,.3);
-  const u=io((t-35)/13.3);orbit(V(lerp(3.2,2.4,u),0,lerp(ZC+6,ZC-2,u)),lerp(.62,.32,u),lerp(.95,.82,u),lerp(30,27,u));
-  tag($('tag1'),'Je cède','#e8833a',V(pr.x,2.9,pr.z),win(t,38.6,47.8,.25,.3),back((t-38.6)/.4));
-  tag($('tag2'),'Je passe','#1f9d55',V(pb.x,2.9,pb.z),win(t,39.6,42.1,.25,.3),back((t-39.6)/.4));
- } else if(t<56){ // ----- D : le panneau AB1
-  RED.visible=false;BLUE.visible=false;
-  const u=io((t-48.3)/7.7);cam.position.set(lerp(.4,1.2,u),lerp(2.0,2.5,u),lerp(ZD+31,ZD+26.5,u));cam.lookAt(SIGN.position.x+lerp(.2,.5,u),lerp(2.3,2.75,u),SIGN.position.z);
-  tag($('tag1'),'Priorité à droite','#1f9d55',V(SIGN.position.x,4.05,SIGN.position.z),win(t,51.3,55.7,.25,.3),back((t-51.3)/.4));$('tag2').style.opacity=0;
+ RED.visible=BLUE.visible=true;SIGN.visible=YIELD_SIGN.visible=!!window.SIGN_OK;
+ setArrow(ARR1,0,0,0,0,0);setArrow(ARR2,0,0,0,0,0);STOPZ.material.opacity=0;STOPZ.rotation.z=0;HALO.material.opacity=0;TRAIL.material.opacity=0;
+ let foc=V(0,0,0);
+ if(t<26){ // ----- A : le giratoire (accroche, question, compte à rebours, réponse)
+  const sb=prof(t,[[0,5.4,0,22,lin],[5.4,9.6,22,A_STOP,eo],[21.6,26,A_STOP,A_STOP+34,ei]]);const pb=A_blue.at(sb);BLUE.set(pb,t>8.6&&t<21.6);
+  const sr=prof(t,[[0,9.3,0,24,eo],[16.0,21.4,24,66,io],[21.4,26,66,96,lin]]);const pr=A_red.at(sr);RED.set(pr,false);
+  const ra=onRing(250*D2R);setArrow(ARR1,ra.x,ra.z,ra.h,lerp(0,7,eo((t-16.1)/.7)),win(t,16.1,20.3,.3,.5));
+  setArrow(ARR2,1.8,YIELD_Z+5,Math.PI/2,lerp(0,6,eo((t-21.6)/.6)),win(t,21.6,24.6,.3,.3));
+  STOPZ.position.set(1.8,.06,YIELD_Z+.9);STOPZ.material.opacity=.75*win(t,16.8,21.6,.3,.3);
+  HALO.position.set(pr.x,.06,pr.z);HALO.material.opacity=.7*win(t,6.6,21,.3,.4);HALO.scale.setScalar(1+.08*Math.sin(t*9));
+  const u=io((t-5)/20),h=io(t/5);const tg=V(lerp(0,lerp(-1.6,-.6,u),h),0,lerp(2,lerp(15,13.5,u),h));orbit(tg,lerp(.3,lerp(.08,.04,u),h),lerp(1.25,lerp(1.1,1.04,u),h),lerp(78,lerp(46,43,u),h));foc=tg;
+  const prio=t>=16;tag($('tag1'),prio?'Prioritaire !':'Déjà sur l’anneau',prio?'#1f9d55':'#14213d',V(pr.x,2.9,pr.z),win(t,6.6,21.2,.25,.3),prio?lerp(.7,1,back((t-16)/.35)):back((t-6.6)/.4));
+  const go=t>=21.6;tag($('tag2'),go?'À toi, tu entres':'Je cède',go?'#1f9d55':'#e8833a',V(pb.x,2.6,pb.z+2.2),win(t,16.8,25.4,.25,.3),go?lerp(.7,1,back((t-21.6)/.35)):back((t-16.8)/.4));
+ } else if(t<35.8){ // ----- B : piège 1, le clignotant (sortie à gauche)
+  const sb=prof(t,[[26,34.4,B_ENTRY-16,B_OUT,lin],[34.4,35.8,B_OUT,B_OUT+11,lin]]);const pb=B_blue.at(sb);
+  const bl=t<31.4?-1:(t<34.4?1:0);BLUE.set(pb,false,bl,t);RED.visible=false;
+  TRAIL.material.opacity=.55*win(t,29.2,34.8,.3,.5);TRAIL.geometry.setDrawRange(0,Math.floor(cl((t-29.2)/1.4)*TRAIL.userData.n/6)*6);
+  const u=io((t-26)/9.8);const tg=V(-1,0,lerp(4,2,u));orbit(tg,0,lerp(1.12,1.22,u),lerp(46,50,u));foc=tg;
+  tag($('tag1'),'Ta sortie','#1f9d55',V(-19,1.2,-1.8),win(t,28.3,34.6,.25,.3),back((t-28.3)/.4));
+  const right=t>=31.4;tag($('tag2'),right?'Clignotant à droite':'Clignotant à gauche','#14213d',V(pb.x,2.6,pb.z),win(t,28.3,34.8,.25,.3),right?lerp(.7,1,back((t-31.4)/.35)):back((t-28.3)/.4));
+ } else if(t<46.3){ // ----- C : piège 2, la place ronde sans panneau (priorité à droite)
+  const sb=prof(t,[[35.8,41.0,C_START,C_STOP,eo],[44.3,46.3,C_STOP,C_STOP+18,ei]]);const pb=C_blue.at(sb);BLUE.set(pb,t>40&&t<44.3);
+  const sr=prof(t,[[37.8,41.9,C_RIN-30,C_RIN,eo],[42.0,45.6,C_RIN,C_RIN+34,io],[45.6,46.3,C_RIN+34,C_RIN+40,lin]]);const pr=C_red.at(sr);RED.set(pr,false);RED.visible=t>=37.8;
+  const st=onRing(80*D2R,PZ);STOPZ.position.set(st.x,.06,st.z);STOPZ.rotation.z=Math.PI/2;STOPZ.material.opacity=.75*win(t,40.6,44.3,.3,.3);
+  const ra=onRing(104*D2R,PZ);setArrow(ARR1,ra.x,ra.z,ra.h,lerp(0,6.5,eo((t-42.1)/.7)),win(t,42.1,44.8,.3,.4));
+  HALO.position.set(pr.x,.06,pr.z);HALO.material.opacity=.7*win(t,40.6,44.6,.3,.4);HALO.scale.setScalar(1+.08*Math.sin(t*9));
+  const u=io((t-38.2)/2.4);const tg=V(lerp(1,-1.5,u),0,lerp(PZ+2,PZ-6,u));orbit(tg,lerp(1.2,1.25,u),lerp(1.15,1.05,u),lerp(52,42,u));foc=tg;
+  if(t<40.45){const bad=t>=38.65;tag($('tag1'),bad?'Pas un giratoire':'Aucun panneau',bad?'#e8402f':'#14213d',V(0,6.6,PZ),win(t,36.1,40.4,.25,.2),bad?lerp(.7,1,back((t-38.65)/.35)):back((t-36.1)/.4))}
+  else tag($('tag1'),'Vient de ta droite','#1f9d55',V(pr.x,2.9,pr.z),win(t,40.6,44.8,.25,.3),back((t-40.6)/.4));
+  tag($('tag2'),'Je cède','#e8833a',V(pb.x,2.9,pb.z),win(t,40.6,44.3,.25,.3),back((t-40.6)/.4));
+ } else if(t<54.3){ // ----- D : le panneau AB25, puis la ligne et le panneau Cédez le passage
+  BLUE.visible=false;RED.set(onRing(4.3+(t-52.5)*.7),false);
+  const w=io((t-50.4)/.9),u=io((t-46.3)/4.2),u2=io((t-50.4)/3.9);
+  const p1=V(lerp(.2,.8,u),lerp(2.2,2.6,u),lerp(SIGN.position.z+19,SIGN.position.z+14,u)),l1=V(SIGN.position.x+lerp(-.6,-.3,u),lerp(2.6,2.9,u),SIGN.position.z);
+  const p2=V(lerp(-.6,-.9,u2),lerp(4.6,5.0,u2),lerp(31,29.5,u2)),l2=V(lerp(2.9,2.7,u2),lerp(1.4,1.2,u2),YIELD_Z+1.6);
+  cam.position.copy(p1.lerp(p2,w));cam.lookAt(l1.lerp(l2,w));cam.updateMatrixWorld();foc=V(1.8,0,lerp(SIGN.position.z,YIELD_Z,w));
+  tag($('tag1'),'Carrefour à sens giratoire','#1f9d55',V(SIGN.position.x,4.05,SIGN.position.z),win(t,48.6,50.3,.25,.3),back((t-48.6)/.4));
+  STOPZ.position.set(1.8,.06,YIELD_Z);STOPZ.material.opacity=.6*win(t,51.5,54,.3,.3);
+  tag($('tag2'),'Cédez le passage','#e8833a',V(1.8,.4,YIELD_Z),win(t,51.5,54.1,.25,.3),back((t-51.5)/.4));
  } else { // ----- E : récapitulatif, vue aérienne
-  const sb=prof(t,[[56,68,0,60,(u)=>u]]);BLUE.set(straightN(1.8,ZA+40,ZA-60).at(sb),false);
-  const sr=prof(t,[[56,68,0,70,(u)=>u]]);RED.set(path([[40,ZA-1.8],[-40,ZA-1.8]]).at(sr),false);
-  const u=io((t-56)/12);orbit(V(0,0,lerp(-6,-14,u)),lerp(.55,.25,u),lerp(1.12,1.0,u),lerp(70,82,u));
+  RED.set(onRing(1.0+(t-54.3)*.55),false);BLUE.set(onRing(4.0+(t-54.3)*.55),false);
+  const u=io((t-54.3)/13.7);const tg=V(0,0,lerp(2,-2,u));orbit(tg,lerp(.32,.15,u),lerp(1.2,1.06,u),lerp(72,82,u));foc=tg;
   $('tag1').style.opacity=0;$('tag2').style.opacity=0;
  }
- cam.updateMatrixWorld();sun.position.set(cam.position.x-14,26,cam.position.z+2);sun.target.position.set(cam.position.x,0,cam.position.z-10);
+ cam.updateMatrixWorld();sun.position.set(foc.x-18,34,foc.z+8);sun.target.position.copy(foc);
 }
 window.renderAt=function(t){
  setScene(t);
@@ -345,12 +386,10 @@ window.renderAt=function(t){
  lumoAt(t);R.clearDepth();R.setViewport(0,480,330,440);R.setScissor(0,480,330,440);R.setScissorTest(true);R.render(LS,LC);R.setScissorTest(false);
  // interface
  titleAt(t);captions(t);
- const cdOn=win(t,11.15,14.35,.2,.2);$('cd').style.opacity=cdOn;if(cdOn>0){const k=t-11.2;const n=3-Math.floor(cl(k,0,2.999));$('cdn').textContent=n;$('cdr').style.strokeDashoffset=(829.4*cl(k/3)).toFixed(1);$('cd').style.transform=`scale(${lerp(.85,1,back((k%1)/.3))})`}
- $('chipP').style.opacity=win(t,42.25,47.8,.2,.3);$('chipP').style.transform=`translateX(-50%) scale(${back((t-42.25)/.35)})`;
- $('chipG').style.opacity=win(t,43.2,47.8,.2,.3);$('chipG').style.transform=`translateX(-50%) scale(${back((t-43.2)/.35)})`;
- [['r1',56.6],['r2',58.77],['r3',60.91]].forEach(([id,t0])=>{const e=$(id);e.style.opacity=win(t,t0,70,.2,.2);e.style.transform=`translateX(${(1-back((t-t0)/.4))*-120}px)`});
- $('sub').style.opacity=win(t,63.33,70,.2,.2);$('sub').style.transform=`translateX(-50%) scale(${back((t-63.33)/.4)*(1+.03*Math.sin(t*6))})`;
- const fl=[25,35,48.3,56].reduce((m,s)=>Math.max(m,1-Math.abs(t-s)/.18),0);$('flash').style.opacity=cl(fl).toFixed(3);
+ const cdOn=win(t,12.75,15.95,.2,.2);$('cd').style.opacity=cdOn;if(cdOn>0){const k=t-12.8;const n=3-Math.floor(cl(k,0,2.999));$('cdn').textContent=n;$('cdr').style.strokeDashoffset=(829.4*cl(k/3)).toFixed(1);$('cd').style.transform=`scale(${lerp(.85,1,back((k%1)/.3))})`}
+ [['r1',54.6],['r2',58.31],['r3',59.96]].forEach(([id,t0])=>{const e=$(id);e.style.opacity=win(t,t0,70,.2,.2);e.style.transform=`translateX(${(1-back((t-t0)/.4))*-120}px)`});
+ $('sub').style.opacity=win(t,62.04,70,.2,.2);$('sub').style.transform=`translateX(-50%) scale(${back((t-62.04)/.4)*(1+.03*Math.sin(t*6))})`;
+ const fl=[26,35.8,46.3,54.3].reduce((m,s)=>Math.max(m,1-Math.abs(t-s)/.18),0);$('flash').style.opacity=cl(fl).toFixed(3);
 };
 window.cueAt=t=>{let ci=0;for(let k=0;k<CUES.length;k++)if(t>=CUES[k][0])ci=k;return CUES[ci].slice(0,3)};
 Promise.all([document.fonts.ready,SIGN_READY]).then(()=>{prepareCues();window.renderAt(0);window.READY=true});

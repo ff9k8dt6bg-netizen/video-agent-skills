@@ -10,13 +10,15 @@ for k,f in DOUX.items():
   subprocess.run(["ffmpeg","-y","-v","error","-i",SRC,"-af",f"highpass=f=70,lowpass=f=3200,{f}","-ar","48000",out],check=True)
   mx=float([l for l in subprocess.run(["ffmpeg","-i",out,"-af","volumedetect","-f","null","-"],capture_output=True,text=True).stderr.splitlines() if "max_volume" in l][0].split(":")[1].split()[0])
   subprocess.run(["ffmpeg","-y","-v","error","-i",out,"-af",f"volume={-14-mx}dB",out+".tmp.wav"],check=True);subprocess.run(["mv",out+".tmp.wav",out])
-OFF={"hook":.3,"question":5.3,"answer":14.6,"piege1":25.8,"piege2":35.6,"panneau":48.9,"recap":56.6}
+OFF={"hook":.3,"question":5.4,"answer":16.0,"piege1":26.4,"piege2":36.0,"panneau":46.6,"recap":54.6}
 DUR=68.0
 # effets : (fichier, temps, volume)
-FX=[("popd",.3,.6),("chime",.5,.45),("popd",6.7,.5),("tick",11.3,.9),("tick",12.3,.9),("tick",13.3,.9),("ding",14.55,.8),("brake",15.1,.8),("popd",14.75,.4),("carpass",16.6,.8),("engine",21.0,.8),("popd",21.0,.4),
- ("swoosh",24.55,.7),("chime",25.85,.45),("brake",27.6,.8),("popd",28.45,.4),("popd",29.65,.45),("carpass",30.3,.8),("engine",33.2,.8),
- ("swoosh",34.55,.7),("chime",35.65,.45),("ding",38.5,.75),("popd",38.65,.4),("carpass",39.6,.8),("popd",42.25,.45),("popd",43.2,.45),
- ("swoosh",47.85,.7),("ding",51.3,.75),("swoosh",55.55,.7),("popd",56.65,.45),("ding",58.8,.6),("popd",60.95,.45),("popd",63.4,.5),("ding",65.6,.6)]
+FX=[("popd",.3,.6),("chime",.5,.45),("popd",6.6,.5),("brake",8.3,.8),("tick",12.9,.9),("tick",13.9,.9),("tick",14.9,.9),("ding",15.95,.8),
+ ("popd",16.05,.4),("popd",16.8,.4),("carpass",17.2,.8),("engine",21.6,.8),("popd",21.6,.4),
+ ("swoosh",25.55,.7),("chime",26.45,.45),("popd",28.3,.45),("popd",31.4,.4),("carpass",31.9,.7),
+ ("swoosh",35.35,.7),("chime",36.05,.45),("popd",36.1,.4),("popd",38.65,.4),("brake",39.8,.8),("popd",40.6,.45),("carpass",42.2,.8),("engine",44.3,.7),
+ ("swoosh",45.85,.7),("popd",48.6,.45),("popd",51.5,.45),("carpass",51.6,.6),
+ ("swoosh",53.85,.7),("popd",54.65,.45),("ding",54.7,.6),("popd",58.35,.45),("popd",60.0,.45),("popd",62.1,.5),("ding",64.4,.6)]
 inp=[];flt=[];k=0
 def addin(f):
   global k;inp.extend(["-i",f]);k+=1;return k-1
